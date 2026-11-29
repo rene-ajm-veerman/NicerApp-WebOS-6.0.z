@@ -346,7 +346,10 @@ na.desktop = na.d = {
                         //if (divID=='#siteTaskbar') debugger;
                         switch (sn.edge) {
                             case 'top':
-                                if (sn.element==='body') divs[divID].top = na.d.g.margin; else divs[divID].top = divs[sn.element].top - divs[divID].height - na.d.g.margin;
+                                if (sn.element==='body')
+                                    divs[divID].top = na.d.g.margin;
+                                else
+                                    divs[divID].top = divs[sn.element].top - divs[divID].height - na.d.g.margin;
                                 break;
                             case 'bottom':
                                 if (sn.element==='body') {
@@ -363,7 +366,7 @@ na.desktop = na.d = {
                             case 'right':
                                 if (divID=='#siteComments') debugger;
                                 if (sn.element=='body') {
-                                    divs[divID].left = $(window).width() - $(divID).width();// - na.d.g.margin+ offsetX;
+                                    divs[divID].left = $(window).width() - $(divID).width() - na.d.g.margin+ offsetX;
                                 } else {
                                     if (divs[sn.element])
                                         divs[divID].left = divs[sn.element].left + divs[sn.element].width + offsetX;
@@ -455,10 +458,9 @@ na.desktop = na.d = {
                         }
                     }
                     if (typeof maxTop=='object') {
-                        divs[divID].height = maxTop.top - (gtl.element=='#siteTaskbar'?0:divs[divID].top);
-                    }
-                    if (minBottom!==minCheck) {
-                        divs[divID].height -= minBottom.top + na.d.g.margin;
+                        divs[divID].height = maxTop.top - (na.d.g.margin*2);
+                    } else if (minBottom!==minCheck) {
+                        divs[divID].height -= minBottom.top + na.d.g.margin*2;
                     }
 
                     if (
@@ -1564,6 +1566,8 @@ na.desktop.enableDialogResize = function (selector = '.vividDialog') {
         active.el.dispatchEvent(new CustomEvent('na-dialog-resized', {
             detail: { left, top, width, height }
         }));
+
+        na.desktop.resize();
 
         for (var appID in na.apps.loaded) {
             var app = na.apps.loaded[appID];
