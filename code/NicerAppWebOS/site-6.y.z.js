@@ -3767,7 +3767,7 @@ na.site = {
                 ? $(selector+' > .vdBackground').css('background')
                 : $(selector+' > .vdBackground').css('background').replace(')',') 0% 0% / ')
                 : 'none',
-                borderRadius : $(selector).css('borderRadius'),
+                //borderRadius : $(selector).css('borderRadius'),
                 backgroundSize : $(selector+' > .vdBackground').css('backgroundSize'),
                 boxShadow : $(selector+' > .vdBackground').css('boxShadow')
             };

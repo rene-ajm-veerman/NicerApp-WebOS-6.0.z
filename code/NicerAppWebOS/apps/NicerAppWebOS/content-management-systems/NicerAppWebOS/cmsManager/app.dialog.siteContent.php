@@ -19,10 +19,8 @@ $ip = (array_key_exists('X-Forwarded-For',apache_request_headers())?apache_reque
 
 ?>
 <div class="lds-facebook"><!-- thanks for allowing CC0 license usage : https://loading.io/css/ --><div></div><div></div><div></div></div>
-<!--
-<link type="text/css" rel="StyleSheet" href="/domainConfig/<?php echo $naWebOS->domainFolder; ?>/index.css?c=<?php echo date('Ymd_His',filemtime(realpath(dirname(__FILE__).'/../../../../..').'/domainConfigs/'.$naWebOS->domainFolder.'/index.css'))?>">
-<link type="text/css" rel="StyleSheet" href="/domainConfig/<?php echo $naWebOS->domainFolder; ?>/index.dark.css?c=<?php echo date('Ymd_His',filemtime(realpath(dirname(__FILE__).'/../../../../..').'/domainConfigs/'.$naWebOS->domainFolder.'/index.dark.css'))?>">
--->
+<link type="text/css" rel="StyleSheet" href="/domainConfig/<?php echo $naWebOS->domainFolder; ?>/index.css?c=<?php echo date('Ymd_His',filemtime($naWebOS->domainPath.'/domainConfig/index.css'))?>">
+<link type="text/css" rel="StyleSheet" href="/domainConfig/<?php echo $naWebOS->domainFolder; ?>/index.dark.css?c=<?php echo date('Ymd_His',filemtime($naWebOS->domainPath.'/domainConfig/index.dark.css'))?>">
 <script type="text/javascript" src="/NicerAppWebOS/apps/NicerAppWebOS/content-management-systems/NicerAppWebOS/cmsManager/na.cms.source.js?c=<?php echo date('Ymd_His',filemtime(dirname(__FILE__).'/na.cms.source.js'));?>"></script>
 <script type="text/javascript" src="/NicerAppWebOS/businessLogic/vividUserInterface/v5.y.z/photoAlbum/4.0.0/photoAlbum-4.0.0.source.js?c=<?php echo date('Ymd_His',filemtime($naWebOS->domainPath.'/NicerAppWebOS/businessLogic/vividUserInterface/v5.y.z/photoAlbum/4.0.0/photoAlbum-4.0.0.source.js'));?>"></script>
 
@@ -442,6 +440,7 @@ echo $naWebOS->html_vividButton (
                 && na.desktop
                 && !na.desktop.settings.animating
             );
+            debugger;
             return r;
         }, function () {
             debugger;

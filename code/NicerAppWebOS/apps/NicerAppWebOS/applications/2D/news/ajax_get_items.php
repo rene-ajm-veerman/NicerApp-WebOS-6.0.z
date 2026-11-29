@@ -82,6 +82,7 @@ while (!$done && $totalFetched < $maxDocs) {
         $naWebOS->dbs->findConnection('couchdb')->cdb->setDatabase($dbName, false);
 
         $call = $naWebOS->dbs->findConnection('couchdb')->cdb->find($findCommand);
+        //echo json_encode ($call,JSON_PRETTY_PRINT);
 
         if (isset($call->body->docs) && is_array($call->body->docs)) {
             foreach ($call->body->docs as $doc) {

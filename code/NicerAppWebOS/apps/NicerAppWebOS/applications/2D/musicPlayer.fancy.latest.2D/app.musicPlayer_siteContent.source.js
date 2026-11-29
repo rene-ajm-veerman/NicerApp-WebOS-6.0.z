@@ -51,6 +51,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/applications/2D/musicPlayer.fa
                         if (!na.site.c.dialogs['#' + el.id]) {
                             na.site.c.dialogs['#' + el.id] = new vividUserInterface_2D_dialog(el);
                         }
+                        $(el).css({display:'block'});
                     });
                     $('.audioPlayerUI .vividButton4').each(function(idx, el) {
                         if (!na.site.c.buttons['#' + el.id]) {
@@ -64,7 +65,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/applications/2D/musicPlayer.fa
                     $('.lds-facebook').fadeOut('normal');
                     setTimeout (function() {
                         na.desktop.resize({callback:na.mp.onresize});
-                    }, 1000);
+                    }, 250);
 
                 },
                 ondestroy : function (settings) {

@@ -74,12 +74,13 @@ na.desktop = na.d = {
                     top : $('#siteDateTime').height()+20,
                     left : -1000,
                     height : $(window).height()-120,
-			width : 550,
+                    width : 550,
                     display : 'none'
                 },
                 '#siteToolbarLeft' : {
                     top : 20,
                     left : -1000,
+                    width : '20%',
                     height : $(window).height()-120,
                     display : 'none'
                 },
@@ -316,6 +317,10 @@ na.desktop = na.d = {
 
                 for (var i=0; i<section.order.length; i++) {
                     var divID = section.order[i];
+
+                    //if (divID=='#siteComments') debugger;
+
+
                     if (
                         !(
                             section[sectionIdx] && section[sectionIdx][divID]
@@ -356,8 +361,9 @@ na.desktop = na.d = {
                                 else divs[divID].left = na.d.g.margin;
                                 break;
                             case 'right':
+                                if (divID=='#siteComments') debugger;
                                 if (sn.element=='body') {
-                                    divs[divID].left = $(window).width() - $(divID).width() - na.d.g.margin+ offsetX;
+                                    divs[divID].left = $(window).width() - $(divID).width();// - na.d.g.margin+ offsetX;
                                 } else {
                                     if (divs[sn.element])
                                         divs[divID].left = divs[sn.element].left + divs[sn.element].width + offsetX;
@@ -382,7 +388,11 @@ na.desktop = na.d = {
                             divs[divID].height = $(window).height() - divs[divID].top;// - na.d.g.margin;
                                 break;
                         case 'maxX':
-                            divs[divID].width = $(window).width() - divs[divID].left - na.d.g.margin;
+                            divs[divID].width = $(window).width() - divs[divID].left - (
+                                divID=='#siteComments'
+                                ?(na.d.g.margin*2)
+                                :na.d.g.margin
+                            );
                             divs[divID].height = $(divID).height();
                             break;
                         case 'maxY':
@@ -393,11 +403,18 @@ na.desktop = na.d = {
                                 divs[divID].width = $(divID).width();
                             */
 
-                            divs[divID].height = $(window).height() - divs[divID].top;
+
+                            // divs[divID].width = $(window).width() - divs[divID].left - (
+                            //     divID=='#siteComments'
+                            //     ?(na.d.g.margin)
+                            //     :na.d.g.margin
+                            // );
+
+                            divs[divID].height = $(window).height();// - divs[divID].top;
                             break;
                     }
 
-                    var maxTop = 0, maxGTL = 0, minBottom = minCheck = 99999999999, minGTL;
+                    var maxTop = -1, maxGTL = 0, minBottom = minCheck = 99999999999, minGTL;
                     if (
                         section[sectionIdx]
                         && section[sectionIdx][divID]
@@ -409,7 +426,7 @@ na.desktop = na.d = {
                         switch (gtl.edge) {
                             case 'left': if (divs[gtl.element]) divs[divID].width -= ($(window).width() - (divs[gtl.element].left?divs[gtl.element].left:0)); break;
                             case 'top':
-                                if (maxTop===0) {
+                                if (maxTop===-1) {
                                     maxTop = divs[gtl.element];
                                     maxGTL = gtl;
                                 }
@@ -437,8 +454,8 @@ na.desktop = na.d = {
                             case 'right': break; // doesnt need this either : divs[divID].width -= $(gtl.element).width(); break;
                         }
                     }
-                    if (maxTop!==0) {
-                        divs[divID].height = maxTop.top - divs[divID].top - (divID=='#siteContent'?0:na.d.g.margin);
+                    if (typeof maxTop=='object') {
+                        divs[divID].height = maxTop.top - (gtl.element=='#siteTaskbar'?0:divs[divID].top);
                     }
                     if (minBottom!==minCheck) {
                         divs[divID].height -= minBottom.top + na.d.g.margin;
@@ -474,7 +491,7 @@ na.desktop = na.d = {
                     pb = parseInt($(divID).css('paddingBottom'));
 
 
-                    if (divs[divID].left>=na.d.g.margin*2) divs[divID].left = divs[divID].left - pl - pr; else divs[divID].width -= (pl + pr);
+                    if (divID!=='#siteComments') divs[divID].width -= (pl + pr);
                     divs[divID].height = divs[divID].height - pt - pb;
 
 
@@ -562,6 +579,7 @@ na.desktop = na.d = {
             }
 
             na.m.log (101, fncn+' : calculated divs : '+JSON.stringify(divs), false);
+            debugger;
 
             /*
             for (var i=0; i<na.d.g.divs.length; i++) {
@@ -885,7 +903,7 @@ na.desktop = na.d = {
                 var app = na.apps.loaded[appID];
                 if (typeof app.onresize=='function') app.onresize();
             }
-            if (na.photoAlbum) na.photoAlbum.updateZoom();
+            if (na.photoAlbum && $('#viewMedia')[0] && $('#viewMedia')[0].naturalWidth > 0) na.photoAlbum.updateZoom();
 
             // and any other canvases you create later
             na.d.s.masterCallbacks = [];

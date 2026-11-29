@@ -89,7 +89,7 @@ $view = $naWebOS->view;
             <div class="vividDialogContent" style="text-align:center;margin:2px;width:100%;">
             <h1 class="pageTitle vividTextCSS">
                 <span class="contentSectionTitle1_span" id="folderName"><?php echo str_replace('_', ' ', $view[$appFolder]['set']) ?></span>&nbsp;
-                on&nbsp;<a href="/music-2D-fancy"><span class="contentSectionTitle3_span">https://nicer.app/music-2D-fancy</span></a>.
+                on&nbsp;<a href="/music-2D-fancy"><span class="contentSectionTitle3_span">https://said.by/music-2D-fancy</span></a>.
             </h1>
             </div>
         </div>

@@ -47,35 +47,18 @@
         </p>
     </div>
 
-    <div class="naFrontpage_headerText naFrontpage_headerText_recentAchievement" style="float:left">
-        <p class="backdropped" style="color:lime">
-            2026-Aug-2nd, 21:58CEST<br/>
-        </p>
-        <p class="backdropped">
-        I accept donations for these services via
-        </p>
-<pre class="backdropped">
-Name : RAJM Veerman
-Swift code : INGBNL2A
-Account : NL30INGB0007689155
-</pre>
-        <p class="backdropped">Please include what specifically you are donating for as part of your money transfer description.</p>
-    </div>
-<div style="height:550px"></div>
-
-
     <div class="naFrontpage_headerText naFrontpage_headerText_maintenance" style="float:right">
     <p class="backdropped">
-    2026-Nov-2nd, 07:25CET
+    2026-Nov-23rd, 03:40CET
     </p>
     <p class="backdropped">
     These webservers are in the process of undergoing a major version upgrade of the database business logic code as well as other base layers. This upgrade is now nearly complete.
     </p>
     <p class="backdropped">
-    During 2026, before Dec 1st, I will finalize this v6 release. During 2027, a transition is made to <a href="https://nicer.app/NicerAppWebOS/businessLogic/vividUserInterface/v8.y.z/demo.byGrok.desktop3D.v2.1.0.php" class="nomod noPushState" target="naDesktop3D">a fully 3D desktop</a>.
+    During 2026, before Dec 1st, I will finalize this v6 release. During 2027, another complete rewrite of most of the serverside and clientside code is due, and the first versions of <a href="https://nicer.app/NicerAppWebOS/businessLogic/vividUserInterface/v8.y.z/demo.byGrok.desktop3D.v2.1.0.php" class="nomod noPushState" target="naDesktop3D">a fully 3D desktop</a> will be made.
     </p>
     <p class="backdropped">
-    In addition, the <a href="https://github.com/rene-ajm-veerman/NicerApp-WebOS-6.y.z/blob/main/code/NicerAppWebOS/scripts.maintenance/dump_by_prefix.php" class="nomod noPushState" target="ghDumpScript">PHP database backup-to-filesystem scripts</a> have been written now (yes, there is a <a href="https://github.com/rene-ajm-veerman/NicerApp-WebOS-6.y.z/blob/main/code/NicerAppWebOS/scripts.maintenance/restore_by_prefix.php" class="nomod noPushState" target="ghRestoreScript">restore script</a> too), and put on 10-minute intervals of execution into folders which automatically get backed up whenever i update my sourcecode backups. The backups are saved on disk for 2 days.
+    In addition, the <a href="https://github.com/rene-ajm-veerman/NicerApp-WebOS-6.y.z/blob/main/code/NicerAppWebOS/scripts.maintenance/dump_by_prefix.php" class="nomod noPushState" target="ghDumpScript">PHP database backup-to-filesystem scripts</a> have been written now (yes, there is a <a href="https://github.com/rene-ajm-veerman/NicerApp-WebOS-6.y.z/blob/main/code/NicerAppWebOS/scripts.maintenance/restore_by_prefix.php" class="nomod noPushState" target="ghRestoreScript">restore script</a> too), and put on 10-minute intervals of execution into folders which automatically get backed up whenever i update my sourcecode backups. The backups are saved on disk for N days.
     </p>
     </div>
 
