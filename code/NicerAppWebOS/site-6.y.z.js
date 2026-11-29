@@ -3374,6 +3374,14 @@ na.site = {
         if (typeof changeInterval=='undefined') changeInterval = true;
 
 
+        $('.vividDialog > .vdBackground').each ((idx,el) => {
+            $(el).css({
+                borderRadius : $(el).parents('.vividDialog').css('borderRadius')
+            });
+            debugger;
+        });
+
+
         if (dat.specificityName) {
             $('.na_themes_dropdown__specificity > .vividDropDownBox_selector > div')
             .removeClass('selected')
