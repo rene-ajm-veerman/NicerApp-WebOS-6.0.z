@@ -174,7 +174,7 @@ na.site = {
         //na.analytics.logMetaEvent ('na.site.success() : msg='+msg);
     },
     setStatusMsg : function (msg, resize, showMilliseconds, fade) {
-        if (resize===undefined) resize = na.site.s.c.initialized;
+        if (resize===undefined) resize = na.site.settings.initialized ? na.site.settings.initialized : false;
         //debugger;
 
         //if (!resize) na.site.settings.current.cancelAllResizeCommands = true;
@@ -207,7 +207,7 @@ na.site = {
         ) {
             clearTimeout (na.site.settings.timeoutRevertStatusbarMsg);
             na.site.settings.timeoutRevertStatusbarMsg = setTimeout (function (showMilliseconds) {
-                na.d.s.visibleDivs = na.desktop.globals.originalDivs = arrayRemove (na.d.s.visibleDivs,'#siteStatusbar');
+                na.d.s.visibleDivs = na.desktop.settings.originalDivs = arrayRemove (na.d.s.visibleDivs,'#siteStatusbar');
                 $(window).trigger('resize');
             }, showMilliseconds);
         }
@@ -525,7 +525,7 @@ na.site = {
 
                     na.m.addLogEntry ('NicerAppWebOS Fully started for <a href=\\"'+document.location.href+'\\" target=\\"_new\\">'+document.location.href+'</a>', 'naStatus_fullyBooted');
                     if (t.globals.version) {
-                        na.site.setStatusMsg ('<a href="https://nicer.app" target="_new" class="nomod noPusState">NicerApp WebOS v'+t.globals.version.version+'</a>&nbsp;(last modified '+t.globals.version.history.lastModified+'&nbsp;CET)&nbsp;is now fully started.', true);
+                        na.site.setStatusMsg ('<a href="https://nicer.app" target="_new" class="nomod noPusState">NicerApp WebOS '+t.globals.version.version+'</a>&nbsp;(last modified '+t.globals.version.history.lastModified+'&nbsp;CET)&nbsp;is now fully started.', true);
                         $('#siteLastModified').html(t.globals.version.version+', last modified : '+t.globals.version.history.lastModified+' CET');
                     } else {
                         var html =
@@ -3378,7 +3378,6 @@ na.site = {
             $(el).css({
                 borderRadius : $(el).parents('.vividDialog').css('borderRadius')
             });
-            debugger;
         });
 
 

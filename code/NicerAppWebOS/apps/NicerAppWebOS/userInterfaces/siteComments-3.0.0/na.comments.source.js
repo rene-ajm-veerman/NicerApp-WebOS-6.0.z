@@ -98,6 +98,9 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     na.site.startUIvisuals();
                     na.site.startTooltips();
                     setTimeout(na.comments.scrollToHash, 150);
+                    $('.newsApp__item__outer__bg').each((idx,el)=>{
+                        el.style.setProperty('display', 'none', 'important');
+                    });
                 });
             },
             error : function (xhr, ts, errorThrown) {
@@ -615,6 +618,12 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             + '</div></div>'
         );
         $('body').append($dlg);
+        setTimeout (()=>{
+
+        })
+        const x = document.querySelector('#newsApp__item__53__bg');
+        x.style.setProperty('display', 'none', 'important');
+
         $('#naCommentPhotoAlbumClose').on('click', function () {
             $('#naCommentPhotoAlbumDialog').remove();
         });
