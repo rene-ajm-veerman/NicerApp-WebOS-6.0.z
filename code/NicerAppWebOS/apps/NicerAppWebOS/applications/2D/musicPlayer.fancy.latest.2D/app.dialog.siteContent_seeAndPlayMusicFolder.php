@@ -143,7 +143,14 @@ $view = $naWebOS->view;
                     }
                     //var_dump($fp);exit;
                     $id = 'mp3_'.$idx;
-                    $fn2 = substr(basename($fn),1,5)=='music'?substr(basename($fn),5):(substr(basename($fn),0,5)=='music'?substr(basename($fn),5):basename($fn));
+                    $fn2 =
+                        substr(basename($fn),1,5)=='music'
+                        ? substr(basename($fn),6)
+                        : (
+                            substr(basename($fn),0,5)=='music'
+                            ? substr(basename($fn),5)
+                            : basename($fn)
+                        );
                     //echo $fn2; exit;
                     $class = '';
 //var_dump($naWebOS->path); die;
@@ -154,10 +161,10 @@ $view = $naWebOS->view;
                     //var_dump ([$rp, __DIR__.'/music'.$fn3,is_dir(__DIR__.'/music'.$fn3)]);exit;
                     //var_dump($fn3);exit;
                     if (is_dir(__DIR__.'/music'.$fn3)) {
-                        $class .= 'dir ';
+                        $class .= 'dir';
                         echo "\t\t".'<div id="'.$id.'" file="music/'.$fn3.'" class="'.$class.' vividButton" theme="dark" style="" onclick="na.site.loadContent(event, \'/music-2D-fancy?rp='.str_replace("'", "\\'", '/'.$fn3).'\');" style="width:220px"><span style="opacity:1">'.$fn2.'</span></div>'.PHP_EOL;
                     } else {
-                        $class .= 'mp3 ';
+                        $class .= 'mp3';
                         $rp2 = str_replace($naWebOS->path.'/code','',__DIR__);
                         echo "\t\t".'<div id="'.$id.'" file="music/'.$fn3.'" class="'.$class.' vividButton" theme="dark" style="" onclick="na.mp.selectMP3(\''.$id.'\', \''.str_replace("'", "\\'", $rp2.'/'.$fn3).'\');" style="width:220px"><span style="opacity:1">'.$fn2.'</span></div>'.PHP_EOL;
                     }
