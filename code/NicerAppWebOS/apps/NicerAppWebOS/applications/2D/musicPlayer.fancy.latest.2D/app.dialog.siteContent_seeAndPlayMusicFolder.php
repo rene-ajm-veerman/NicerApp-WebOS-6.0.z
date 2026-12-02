@@ -143,7 +143,8 @@ $view = $naWebOS->view;
                     }
                     //var_dump($fp);exit;
                     $id = 'mp3_'.$idx;
-                    $fn2 = substr(basename($fn),1,5)=='music'?substr(basename($fn),5):basename($fn);
+                    $fn2 = substr(basename($fn),1,5)=='music'?substr(basename($fn),5):(substr(basename($fn),0,5)=='music'?substr(basename($fn),5):basename($fn));
+                    //echo $fn2; exit;
                     $class = '';
 //var_dump($naWebOS->path); die;
                     $rp = str_replace(__DIR__,'',$fp['path']);
