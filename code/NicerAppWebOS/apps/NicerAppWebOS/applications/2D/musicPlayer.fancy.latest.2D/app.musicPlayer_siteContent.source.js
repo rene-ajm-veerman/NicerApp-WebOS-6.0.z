@@ -138,6 +138,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/applications/2D/musicPlayer.fa
             }
         }
         
+        debugger;
         $('.mp3').removeClass('selected vividButtonSelected').addClass('vividButton');
         $('#' + id).addClass('selected vividButtonSelected').removeClass('vividButton');
         $('#btnPlayPause').addClass('selected');

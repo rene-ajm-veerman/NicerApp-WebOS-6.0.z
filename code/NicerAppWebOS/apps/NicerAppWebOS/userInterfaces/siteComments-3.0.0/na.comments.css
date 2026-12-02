@@ -30,7 +30,7 @@
     cursor: pointer;
     transition: background 0.15s ease, transform 0.15s ease;
 }
-
+#siteComments .newsApp__item__outer__bg { display: none !important; }
 .naHistoryCloseBtn:hover {
     background: rgba(60, 255, 130, 0.85);
     transform: translateY(-1px);

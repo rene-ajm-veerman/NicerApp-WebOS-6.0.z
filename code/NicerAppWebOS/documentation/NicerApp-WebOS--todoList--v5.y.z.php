@@ -14,6 +14,10 @@ The yearly release stage of a new <a href="https://github.com/rene-ajm-veerman/N
 </p>
 
 <ol class="todoList" style="width:50%; width:content-width;">
+    <li class="todoList"><div>(DONE) Expand on desktop.js to let it be used to dynamically change the size of dialogs on the end-user's screen.</div></li>
+    <li class="todoList"><div>(DONE) Rewrite the news app : let most of the actual display code get written by grok.com, and leverage my new comments system as well.</div></li>
+
+
     <li class="todoList"><div>(2026-2028/2029) Start on .../logic.databases/uDB-2.y.z, to be based on .../logic.databases/generalizedDatabasesAPI-1.0.0<br/>
         <a href="/NicerAppWebOS/documentation/__README__documentation/v5.10.z/v5.10.z-uDB.png" class="nomod noPushState" target="tl-udb-1"><img src="/NicerAppWebOS/documentation/__README__documentation/v5.10.z/v5.10.z-uDB.png" style="width:320px"/></a>
         <a href="/NicerAppWebOS/documentation/__README__documentation/v5.10.z/v5.10.z-taskManager.png" class="nomod noPushState" target="tl-udb-1"><img src="/NicerAppWebOS/documentation/__README__documentation/v5.10.z/v5.10.z-taskManager.png" style="width:320px"/></a>
@@ -40,7 +44,7 @@ The yearly release stage of a new <a href="https://github.com/rene-ajm-veerman/N
 
     <li class="todoList"><div>(2026) Start work on a self-healer component for this WebOS, and a lot more Desktop OS level automated security to be installed via the <a href="https://github.com/rene-ajm-veerman/nicerApp-WebOS-5.10.z/tree/main/NicerAppWebOS/scripts.install" target="mainBashInstallScript_for_NicerAppWebOS" class="nomod noPushState contentSectionTitle3_a"><span class="contentSectionTitle3_span">main Bash install script</span></a>.</div></li>
 
-    <li class="todoList"><div>(2026) Build a VAPID enabled database-updated detection system for browser apps, and release that permanently as open source, based on uDB-2.y.z.</div></li>
+    <li class="todoList"><div>(2026) Build a VAPID enabled database-updated detection system for browser apps, and release that permanently as open source (uDB-3.y.z), based on uDB-2.y.z.</div></li>
 
     <li class="todoList"><div>(2026) Permanently and completely fix the web-based theme editor for NA.
         <ol class="todoList_l1">
@@ -57,20 +61,12 @@ The yearly release stage of a new <a href="https://github.com/rene-ajm-veerman/N
 
     <li class="todoList"><div>(2027) For bot traffic, output all comments (based on $_GET vars indicating a date time range) as part of the initial HTML delivery</div></li>
 
-    <li class="todoList"><div>(2027-March-and-beyond) Expand on desktop.js to let it be used to dynamically change the size and position of dialogs on the end-user's screen.</div></li>
-
     <li class="todoList"><div>(2027-March-and-beyond) Expand on the taskbar features; let apps get loaded based on page specificity and theme to include specific apps which are possibly placed either in server-assigned spots on the screen or spots assigned (previously) by the end-user..</div></li>
-
-    <li class="todoList"><div>(2027-May-and-beyond) Rewrite the news app : let most of the actual display code get written by grok.com, and leverage my new comments system as well.</div></li>
 
     <li class="todoList"><div>(2027-July-and-beyond) Write forum- and hashtag-features.</div></li>
 
-    <li class="todoList"><div>(2027) Rewrite the help system and comments system.
-        <ol class="todoList_l1">
-            <li class="todoList_l1"><div>Write a notification API based on the VAPID browser API for this WebOS.</div></li>
-
-            <li class="todoList_l1"><div>Write an in-app tutorial API for this WebOS.</div></li>
-        </ol>
+    <li class="todoList"><div>(2027) Rewrite the help system and comments system.<r/>
+        Write an in-app tutorial API for this WebOS.
     </div></li>
 
     <li class="todoList"><div>Add the next set of animations to .todoList p, span, h1, h2, and h3 HTML elements (config data for which is to be visualized and interacted with in the theme editor by the way).<br/>

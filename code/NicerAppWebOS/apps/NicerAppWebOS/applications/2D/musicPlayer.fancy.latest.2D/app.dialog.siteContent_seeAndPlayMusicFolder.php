@@ -138,22 +138,27 @@ $view = $naWebOS->view;
                 $idx = 0;
                 foreach ($files as $idx=>$fp) {
                     $fn = $filez[$idx];
-                    if (array_key_exists('rp',$_GET)) $fn = str_replace($_GET['rp'],'',$fn);
+                    if (array_key_exists('rp',$_GET)) {
+                        $fn = str_replace($_GET['rp'],'',$fn);
+                    }
+                    //var_dump($fp);exit;
                     $id = 'mp3_'.$idx;
                     $fn2 = substr(basename($fn),1,5)=='music'?substr(basename($fn),5):basename($fn);
                     $class = '';
 //var_dump($naWebOS->path); die;
-                    $rp = str_replace($naWebOS->path.'/code','',$fp['path']);
+                    $rp = str_replace(__DIR__,'',$fp['path']);
                     $rp = str_replace('music/','',$rp);
                     $fn3 = $rp;
                     $fn3 = str_replace('//','/',$fn3);
-                    //var_dump ([$rp, $fn3,is_dir($fn3)]);
+                    //var_dump ([$rp, __DIR__.'/music'.$fn3,is_dir(__DIR__.'/music'.$fn3)]);exit;
+                    //var_dump($fn3);exit;
                     if (is_dir(__DIR__.'/music'.$fn3)) {
                         $class .= 'dir ';
-                        echo "\t\t".'<div id="'.$id.'" file="music/'.$fn3.'" class="'.$class.' vividButton" theme="dark" style="" onclick="na.site.loadContent(event, \'/music-2D-fancy?rp='.str_replace("'", "\\'", 'music/'.$fn3).'\');" style="width:220px"><span style="opacity:1">'.$fn2.'</span></div>'.PHP_EOL;
+                        echo "\t\t".'<div id="'.$id.'" file="music/'.$fn3.'" class="'.$class.' vividButton" theme="dark" style="" onclick="na.site.loadContent(event, \'/music-2D-fancy?rp='.str_replace("'", "\\'", '/'.$fn3).'\');" style="width:220px"><span style="opacity:1">'.$fn2.'</span></div>'.PHP_EOL;
                     } else {
-                        if (strpos($fn,'.mp3')!==false) $class .= 'mp3 ';
-                        echo "\t\t".'<div id="'.$id.'" file="music/'.$fn3.'" class="'.$class.' vividButton" theme="dark" style="" onclick="na.mp.selectMP3(\''.$id.'\', \''.str_replace("'", "\\'music/", $fn3).'\');" style="width:220px"><span style="opacity:1">'.$fn2.'</span></div>'.PHP_EOL;
+                        $class .= 'mp3 ';
+                        $rp2 = str_replace($naWebOS->path.'/code','',__DIR__);
+                        echo "\t\t".'<div id="'.$id.'" file="music/'.$fn3.'" class="'.$class.' vividButton" theme="dark" style="" onclick="na.mp.selectMP3(\''.$id.'\', \''.str_replace("'", "\\'", $rp2.'/'.$fn3).'\');" style="width:220px"><span style="opacity:1">'.$fn2.'</span></div>'.PHP_EOL;
                     }
 
                     $idx++;

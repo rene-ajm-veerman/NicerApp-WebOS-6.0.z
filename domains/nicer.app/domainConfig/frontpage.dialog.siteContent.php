@@ -82,6 +82,10 @@
 
     <h1 class="contentSectionTitle1">Free apps offered :</h1>
 
+    <div class="backdropped" style="width:27%;height:auto;"><h2><a href="https://github.com/aprescott/tenuki">Go (Chinese board game)</a></h2>
+    <iframe src="https://aprescott.github.io/tenuki/examples/example_fuzzy_placement.html" style="width:100%;height:500px%;"></iframe>
+    </div>
+
     <p class="backdropped"><a href="https://nicer.app/warViewers" class="nomod noPushState" target="naWS">War Simulator</a>.<br/>
     <a href="https://grok.com/share/c2hhcmQtMw_7b338c5a-f1af-4b4f-bc8c-f5a732f37fb8" class="nomod noPushState" target="grokWarSimulatorChat">Functional specifications</a>.
     </p>

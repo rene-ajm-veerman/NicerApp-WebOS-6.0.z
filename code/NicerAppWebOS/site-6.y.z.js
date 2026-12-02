@@ -178,7 +178,7 @@ na.site = {
         //debugger;
 
         //if (!resize) na.site.settings.current.cancelAllResizeCommands = true;
-        if (!showMilliseconds) showMilliseconds = 5 * 1000;
+        if (!showMilliseconds) showMilliseconds = 7.5 * 1000;
         na.site.settings.desktopIdle = false;
         na.site.setStatusMsg_do (msg, resize, showMilliseconds);
     },

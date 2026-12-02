@@ -98,9 +98,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     na.site.startUIvisuals();
                     na.site.startTooltips();
                     setTimeout(na.comments.scrollToHash, 150);
-                    $('.newsApp__item__outer__bg').each((idx,el)=>{
-                        el.style.setProperty('display', 'none', 'important');
-                    });
                 });
             },
             error : function (xhr, ts, errorThrown) {
