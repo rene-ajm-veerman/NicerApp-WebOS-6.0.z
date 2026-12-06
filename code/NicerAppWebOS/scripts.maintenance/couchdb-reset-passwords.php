@@ -9,7 +9,7 @@ if (php_sapi_name() !== 'cli') { exit("CLI only.\n"); }
 
 $couchUrl  = getenv('COUCH_URL')   ?: 'http://127.0.0.1:5984';
 $adminUser = getenv('COUCH_ADMIN') ?: 'admin';
-$adminPass = getenv('COUCH_PASS')  ?: file_get_contents(__DIR__.'/couchdb-reset-passwords.admin.pw.txt');
+$adminPass = getenv('COUCH_PASS')  ?: trim(file_get_contents(__DIR__.'/couchdb-reset-passwords.admin.pw.txt'));
 $configDir    = getenv('DOMAINCONFIG_DIR') ?: $naWebOS->domainPath.'/domainConfig';
 $passwordKeys = ['password', 'passwd', 'pass'];   // keys to overwrite in the JSON files
 

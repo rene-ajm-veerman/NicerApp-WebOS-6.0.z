@@ -6,7 +6,7 @@
             "useSSL": false,
             "httpAdapter": "HTTP_CURL",
             "username": "Administrator",
-            "password": "Re6naaaWGxYACwUxkvJmgGtuc34okWLoEXDaRY_9S",
+            "password": "PQsr-hyH_ohjzTn2WDaZak-PrXFUA",
             "logLevel": 1001,
             "coderFunctionsBase64URL": {
                 "keyValueEncoders": [
