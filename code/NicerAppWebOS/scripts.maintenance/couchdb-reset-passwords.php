@@ -14,7 +14,6 @@ $configDir    = getenv('DOMAINCONFIG_DIR') ?: $naWebOS->domainPath.'/domainConfi
 $passwordKeys = ['password', 'passwd', 'pass'];   // keys to overwrite in the JSON files
 
 $usernames = [
-    'admin',
     'nicer_app___Administrator',
     'nicer_app___Rene__AJM__Veerman',
     'said_by___Administrator',
