@@ -170,7 +170,7 @@ server {
     proxy_redirect off;
     proxy_buffering off;
     proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Ssl on;
 
     proxy_connect_timeout 159s;
@@ -207,7 +207,7 @@ server {
 	
     proxy_redirect off;
     proxy_buffering off;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Ssl on;
 
     proxy_connect_timeout 159s;
@@ -251,7 +251,7 @@ server {
     proxy_redirect off;
     proxy_buffering off;
     proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header X-Forwarded-Ssl on;
   }
 }
