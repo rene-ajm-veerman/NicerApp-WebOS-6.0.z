@@ -9,11 +9,12 @@ if (php_sapi_name() !== 'cli') { exit("CLI only.\n"); }
 
 $couchUrl  = getenv('COUCH_URL')   ?: 'http://127.0.0.1:5984';
 $adminUser = getenv('COUCH_ADMIN') ?: 'admin';
-$adminPass = getenv('COUCH_PASS')  ?: 'vjvid8974jkh45bbbrbrb34kj3298kjhjWQEH24be12jh3ERQahfqwlbwmwehkqwrrwkjhksnvoresojrensewl';
+$adminPass = getenv('COUCH_PASS')  ?: file_get_contents(__DIR__.'/couchdb-reset-passwords.admin.pw.txt');
 $configDir    = getenv('DOMAINCONFIG_DIR') ?: $naWebOS->domainPath.'/domainConfig';
 $passwordKeys = ['password', 'passwd', 'pass'];   // keys to overwrite in the JSON files
 
 $usernames = [
+    'admin',
     'nicer_app___Administrator',
     'nicer_app___Rene__AJM__Veerman',
     'said_by___Administrator',
@@ -113,6 +114,7 @@ foreach ($usernames as $name) {
     [$code, $doc, $err] = couch('GET', $docUrl, $auth);
     if ($code !== 200 || !is_array($doc)) {
         echo "FAILED  $name (GET $code) $err\n";
+        var_dump ($doc);
         continue;
     }
 
