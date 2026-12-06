@@ -12,7 +12,7 @@ if ($debug) {
     error_reporting(E_ALL);
 }
 
-$ip = (array_key_exists('X-Forwarded-For',apache_request_headers())?apache_request_headers()['X-Forwarded-For'] : $_SERVER['REMOTE_ADDR']);
+$ip = $naIP;
 /*if (
     $ip !== '::1'
     && $ip !== '127.0.0.1'

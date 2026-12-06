@@ -81,7 +81,7 @@ try {
     // fetch it from a good Web API if we haven't got the geoIP data yet.
     echo ($e->getMessage()); try {
         $key = trim(file_get_contents(dirname(__FILE__).'/ipinfo.io.key.txt'));
-        $xec = 'curl -H "Authorization: Bearer '.$key.'" https://ipinfo.io/'.$naIP;
+        $xec = 'curl -H "Authorization: Bearer '.$key.'" https://ipinfo.io/'.escapeshellarg($naIP);
         exec ($xec, $output, $result);
         $ipInfo = json_decode(join('',$output), true);
 

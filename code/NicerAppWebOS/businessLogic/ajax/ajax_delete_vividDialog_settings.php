@@ -10,20 +10,10 @@ if ($debug) {
     error_reporting(E_ALL);
 }
 
-$date = new DateTime();
-$ip = (array_key_exists('X-Forwarded-For',apache_request_headers())?apache_request_headers()['X-Forwarded-For'] : $_SERVER['REMOTE_ADDR']);
-/*if (
-    $ip !== '::1'
-    && $ip !== '127.0.0.1'
-    && $ip !== '80.101.238.137'
-) {
-    header('HTTP/1.0 403 Forbidden');
-    echo '403 - Access forbidden.';
-    exit();
-}*/
-
+global $naIP;
 global $naWebOS;
-
+$date = new DateTime();
+$ip = $naIP;
 $cdbDomain = $naWebOS->domainFolderForDB;
 
 $db = $naWebOS->dbs->findConnection('couchdb');

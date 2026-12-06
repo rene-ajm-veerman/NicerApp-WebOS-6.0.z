@@ -10,8 +10,9 @@ $matches[3] = [];
 
 foreach ($matches[1] as $idx => $relPath) {
     //var_dump ($rt); var_dump($relPath);
-    $m = filemtime($rt.$relPath);
-    $matches[2][] = $rt.$relPath;
+    $p = realpath($rt.$relPath);
+    $m = filemtime($p);
+    $matches[2][] = $p;
     $matches[3][] = $m;
 }
 

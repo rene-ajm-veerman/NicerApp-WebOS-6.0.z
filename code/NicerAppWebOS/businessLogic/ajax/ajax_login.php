@@ -11,23 +11,14 @@ if ($debug) {
     error_reporting(E_ALL);
 }
 
+global $naWebOS;
+global $naIP;
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.gc_maxlifetime', 3600 * 24 * 7);
     session_start();
 } else session_regenerate_id();
 
-$ip = (array_key_exists('X-Forwarded-For',apache_request_headers())?apache_request_headers()['X-Forwarded-For'] : $_SERVER['REMOTE_ADDR']);
-/*if (
-    $ip !== '::1'
-    && $ip !== '127.0.0.1'
-    && $ip !== '80.101.238.137'
-) {
-    header('HTTP/1.0 403 Forbidden');
-    echo '403 - Access forbidden.';
-    exit();
-}*/
-
-global $naWebOS;
+$ip = $naIP;
 $cdbDomain = $naWebOS->domainFolderForDB;//str_replace('.','_',$naWebOS->domainFolder);
 
 $db = $naWebOS->dbs->findConnection('couchdb');
@@ -42,7 +33,7 @@ $_SESSION['cdb_pw'] = $_POST['pw'];
 try {
     //$cdb_authSession_cookie = $cdb->login($username, $_POST['pw'], Sag::$AUTH_COOKIE);
 
-    $xec = 'curl -vD - -X POST http://'.rawurlencode($username).':'.rawurlencode($_POST['pw']).'@127.0.0.1:5984/_session -d \'name='.$username.'&password='.$_POST['pw'].'\'';
+    $xec = 'curl -vD - -X POST http://'.rawurlencode(escapeshellarg($username)).':'.rawurlencode(escapeshellarg($_POST['pw'])).'@127.0.0.1:5984/_session -d \'name='.escapeshellarg($username).'&password='.escapeshellarg($_POST['pw']).'\'';
     exec ($xec, $output, $result);
     //if ($debug) { echo '<pre>'; var_dump ($xec); echo PHP_EOL; var_dump ($output); echo '</pre>'; };
     preg_match_all('/=(.*?);/', $output[6], $output2);

@@ -212,21 +212,39 @@ NicerApp WebOS from Nicer Enterprises
     require_once($rootPath_na.'/NicerAppWebOS/businessLogic/class.NicerAppWebOS.php');
     //echo 'ohhNo'.$rootPath_na; exit();
 
-    global $naIP;
-    global $naIPforDB;
-    if (
-        function_exists('apache_request_headers')
-        && array_key_exists('X-Forwarded-For',apache_request_headers())
-    ) {
-        $naIP = apache_request_headers()['X-Forwarded-For'];
-    } elseif (array_key_exists('REMOTE_ADDR', $_SERVER)) {
-        $naIP = $_SERVER['REMOTE_ADDR'];
-    } else {
-        $naIP = 'OS commandline probably';
+    function naResolveClientIP(): string {
+        if (php_sapi_name() === 'cli' || !isset($_SERVER['REMOTE_ADDR'])) {
+            return 'OS commandline probably';
+        }
+        $remote = $_SERVER['REMOTE_ADDR'];
+
+        // Only these addresses may tell us who the real client is (your Nginx).
+        $trustedProxies = ['127.0.0.1', '::1'];
+
+        if (!in_array($remote, $trustedProxies, true)) {
+            return $remote;                      // direct connection: ignore any XFF header
+        }
+        if (empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+            return $remote;                      // genuinely local request
+        }
+
+        // Walk the chain right to left; the first hop that isn't one of our proxies is the client.
+        $hops = array_map('trim', explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']));
+        for ($i = count($hops) - 1; $i >= 0; $i--) {
+            if (!filter_var($hops[$i], FILTER_VALIDATE_IP)) {
+                return '0.0.0.0';                // garbage header: fail closed, never LAN
+            }
+            if (!in_array($hops[$i], $trustedProxies, true)) {
+                return $hops[$i];
+            }
+        }
+        return $remote;
     }
-    $naIPforDB = str_replace('.','_',$naIP);
-    $naIPforDB = str_replace(':','-',$naIPforDB);
-    //var_dump($naIP); echo PHP_EOL; die();
+
+    global $naIP, $naIPforDB;
+    $naIP = naResolveClientIP();
+    $naIPforDB = str_replace(['.', ':'], ['_', '-'], $naIP);
+
 
     if (php_sapi_name() !== 'cli') {
         if (session_status() === PHP_SESSION_NONE) {
