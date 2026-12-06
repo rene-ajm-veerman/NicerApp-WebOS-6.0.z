@@ -21,7 +21,7 @@ $usernames = [
 ];
 
 function randomPassword(int $length = 20): string {
-    $chars = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789-_.';
+    $chars = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ0123456789-_.';
     $max = strlen($chars) - 1;
 
     $j = 26;
