@@ -100,6 +100,7 @@ require_once (realpath(dirname(__FILE__).'/../../../../../../../..').'/NicerAppW
 					return typeof game == 'object' && game !== null && game !== undefined
 				}, function () {
 					var game = na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/applications/2D/cardgame.tarot'];
+					debugger;
 					game.globals.rootURL = 'http://nicer.app/';
 					game.globals.request_uri = "<?php echo $_SERVER['REQUEST_URI']?>";
 					game.globals.url = "<?php echo str_replace('content/app.2D.cardgame.tarot/','', $_SERVER['REQUEST_URI'])?>";
