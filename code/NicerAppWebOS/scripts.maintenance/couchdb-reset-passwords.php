@@ -89,7 +89,7 @@ function updateConfigFile(string $path, string $newPass, array $keys): array {
 
     // Backup, then atomic write, preserving permissions
     if (!copy($path, $path . '.bak')) { return [false, 'cannot write backup']; }
-    $perms = fileperms($path) & 0777;
+    $perms = fileperms($path) & 0770;
     $tmp   = $path . '.tmp.' . getmypid();
     if (file_put_contents($tmp, $json . "\n", LOCK_EX) === false) { return [false, 'cannot write temp file']; }
     chmod($tmp, $perms);
