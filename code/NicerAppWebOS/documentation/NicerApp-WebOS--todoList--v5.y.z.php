@@ -13,6 +13,7 @@ na.site.globals.app = { "/todo" };
 The yearly release stage of a new <a href="https://github.com/rene-ajm-veerman/NicerApp-WebOS-6.y.z">stable version</a> of NicerApp WebOS is always Dec 1st - Dec 24th.<br/>
 </p>
 
+<h2><a href="https://github.com/rene-ajm-veerman/NicerApp-WebOS-6.0.z" class="nomod noPushState" target="gh60z">6.0.z</a></h2>
 <ol class="todoList" style="width:50%; width:content-width;">
     <li class="todoList"><div>(DONE) Expand on desktop.js to let it be used to dynamically change the size of dialogs on the end-user's screen.</div></li>
     <li class="todoList"><div>(DONE) Rewrite the news app : let most of the actual display code get written by grok.com, and leverage my new comments system as well.</div></li>
@@ -115,3 +116,8 @@ The yearly release stage of a new <a href="https://github.com/rene-ajm-veerman/N
     );
 </script>
 -->
+<h2><a href="https://github.com/rene-ajm-veerman/NicerApp-WebOS-7.0.z" class="nomod noPushState" target="gh70z">7.0.z</a></h2>
+<ol class="todoList" style="width:50%; width:content-width;">
+<li class="todoList"><div>(DONE) Build up the initial PHP boot- and errorhandling-code.</div></li>
+<li class="todoList"><div>Build the database login code alongside the 2D desktop user interface.</div></li>
+</ol>

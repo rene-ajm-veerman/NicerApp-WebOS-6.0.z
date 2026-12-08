@@ -28,24 +28,10 @@
 
 
 
-    <h1 class="contentSectionTitle1">Accreditions</h1>
-
-    <p class="backdropped"><a href="https://afraid.org">Afraid.org FREE Domain Name Server services</a>.</p>
-
-    <p class="backdropped"><a href="https://youtube.com">Youtube.com FREE public videoclips service</a>.</p>
-
-    <h1 class="contentSectionTitle1">Accreditions : AIs</h1>
-
-    <p class="backdropped"><a href="https://grok.com">Grok</a>.</p>
-
-    <p class="backdropped"><a href="https://google.com">Gemini</a>.</p>
-
-    <p class="backdropped"><a href="https://claude.ai/chat">Claude</a>.</p>
-
     <h1 class="contentSectionTitle1">Free apps offered :</h1>
 
     <div class="backdropped" style="width:27%;height:auto;"><h2><a href="https://github.com/aprescott/tenuki">Go (Chinese board game)</a></h2>
-    <iframe src="https://aprescott.github.io/tenuki/examples/example_fuzzy_placement.html" style="width:100%;height:500px%;"></iframe>
+    <iframe src="https://aprescott.github.io/tenuki/examples/example_fuzzy_placement.html" style="width:100%;height:500px;"></iframe>
     </div>
 
     <p class="backdropped"><a href="https://nicer.app/warViewers" class="nomod noPushState" target="naWS">War Simulator</a>.<br/>
@@ -55,7 +41,7 @@
     See also <a href="https://github.com/debpalash/VoiceStudio/discussions/2760" class="nomod noPushState" target="naVSgh">here (github)</a>, <a href="https://grok.com/share/c2hhcmQtMw_aff8e0df-065c-4186-ab4e-18bf992450e4" class="nomod noPushState" target="naVSgrok">here (Grok)</a>, and <a href="https://x.com/ReneVeerman1977/status/2109419966298554811" class="nomod noPushState" target="naVSx">here (X)</a>.
     </p>
 
-    <p class="backdropped">Yields calculated in real time now for <a href="https://nicer.app/fusion/Grok-by-xai-and-Elon-Musk/tokamak-yields-v2.1.1.html" class="nomod noPushState" target="groksTokamak">nuclear fusion power plant designs</a>! With <a href="https://grok.com/share/c2hhcmQtMw_f2621998-1b7b-4d6f-81e0-993a6de5524e" class="nomod noPushState" target="grokFusionPowerPlantsDiscussion">assistance</a> by <a href="https://grok.com" class="nomod noPushState" target="grokHomepage">Grok.com</a> from <a href="https://x.ai" class="nomod noPushState" target="xaiHomepage">x.ai</a> (see also <a href="https://x.com/xai" class="nomod noPushState" target="xaiHomepageOnXdotCom">x.com/xai</a>).<br/>(C) + (R) 2026 by Rene AJM Veerman, building upon general progress in the science and engineering fields. I do not want to cheat anyone out of their legitimate own paychecks though! :-)</p>
+    <p class="backdropped">Yields calculated in real time now for <a href="https://nicer.app/fusion/Grok-by-xai-and-Elon-Musk/tokamak-yields-v2.1.1.html" class="nomod noPushState" target="groksTokamak">nuclear fusion power plant designs</a>! With <a href="https://grok.com/share/c2hhcmQtMw_f2621998-1b7b-4d6f-81e0-993a6de5524e" class="nomod noPushState" target="grokFusionPowerPlantsDiscussion">assistance</a> by <a href="https://grok.com" class="nomod noPushState" target="grokHomepage">Grok.com</a> from <a href="https://x.ai" class="nomod noPushState" target="xaiHomepage">x.ai</a> (see also <a href="https://x.com/xai" class="nomod noPushState" target="xaiHomepageOnXdotCom">x.com/xai</a>).<br/>(C) + (R) 2026 by Rene AJM Veerman, building upon general progress in the science and engineering fields.</p>
 
     <h1 class="contentSectionTitle1"><a href="https://said.by" class="contentSectionTitle3_a nomod noPushState" target="_new">Social Media features</a></h1>
 
@@ -93,4 +79,18 @@
     For live readings, go to <a href="https://oranum.com">oranum.com</a> (not officially affiliated/partnered with my own companies).
     </p>
     <?=naTarotDecksAlbum();?>
+
+    <h1 class="contentSectionTitle1">Accreditions</h1>
+
+    <p class="backdropped"><a href="https://afraid.org">Afraid.org FREE Domain Name Server services</a>.</p>
+
+    <p class="backdropped"><a href="https://youtube.com">Youtube.com FREE public videoclips service</a>.</p>
+
+    <h1 class="contentSectionTitle1">Accreditions : AIs</h1>
+
+    <p class="backdropped"><a href="https://grok.com">Grok</a>.</p>
+
+    <p class="backdropped"><a href="https://google.com">Gemini</a>.</p>
+
+    <p class="backdropped"><a href="https://claude.ai/chat">Claude</a>.</p>
 
