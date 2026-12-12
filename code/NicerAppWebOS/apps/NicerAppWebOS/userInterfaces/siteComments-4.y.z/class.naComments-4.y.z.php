@@ -1,5 +1,5 @@
 <?php
-// (C) 2026 rene.veerman.netherlands@gmail.com + grok.com
+// (C) 2026 rene.veerman.netherlands@gmail.com + grok.com + claude.ai/chat
 // License : https://opensource.org/license/mit
 
 class class_naComments {
@@ -1102,24 +1102,6 @@ class class_naComments {
                                                 'btnPlus_shaded.png',
                                                 '', '', '', ''
             ).PHP_EOL;
-            // History-knop alleen voor Government Authorities
-            if ($t->userIsGovernmentAuthority()) {
-                $html .= $naWebOS->html_vividButton(
-                    1001, 'float:right',
-                    'btnViewHistory',
-                    'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
-                    '',
-                    'na.c.onclick_btnViewHistory(event);',
-                                                    '',
-                                                    '',
-                                                    1001, 'Audit History',
-                                                    'btnCssVividButton_outerBorder.png',
-                                                    'btnCssVividButton.png',
-                                                    $this->themes[$this->theme]['btnHistory'] ?? 'btnCssVividButton.redStone.png',
-                                                    'btnDocument.png',
-                                                    '', '', '', ''
-                );
-            };
             //echo '<pre style="color:yellow;background:purple;font-weight:bold;margin:10px;padding:10px;border-radius:10px">'; var_dump([$it['clientUsername'], $naUsername]); echo '</pre>';
             if (array_key_exists('clientUsername',$it) && na_plainUsername_from_couchdbUsername($it['clientUsername'])==$naUsername) {
                 /*$html .= $naWebOS->html_vividButton(
@@ -1140,21 +1122,21 @@ class class_naComments {
                 *                        '', '', '', ''
                 *                    ).PHP_EOL;
                 */
-                $html .= $naWebOS->html_vividButton(
-                    1001, 'float:right',
-                    'btnEditComment',
-                    'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
-                    '',
-                    'na.c.onclick_btnEditComment(event);',
-                                                    '',
-                                                    '',
-                                                    1001, 'Edit comment',
-                                                    'btnCssVividButton_outerBorder.png',
-                                                    'btnCssVividButton.png',
-                                                    $t->themes[$t->theme]['btnEditComment'],
-                                                    'btnDocument.png',          // or any icon you already have
-                                                    '', '', '', ''
-                ).PHP_EOL;
+                // $html .= $naWebOS->html_vividButton(
+                //     1001, 'float:right',
+                //     'btnEditComment',
+                //     'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
+                //     '',
+                //     'na.c.onclick_btnEditComment(event);',
+                //                                     '',
+                //                                     '',
+                //                                     1001, 'Edit comment',
+                //                                     'btnCssVividButton_outerBorder.png',
+                //                                     'btnCssVividButton.png',
+                //                                     $t->themes[$t->theme]['btnEditComment'],
+                //                                     'btnDocument.png',          // or any icon you already have
+                //                                     '', '', '', ''
+                // ).PHP_EOL;
                 $h = (
                     array_key_exists('hidden',$it)
                     && $it['hidden']
@@ -1195,21 +1177,21 @@ class class_naComments {
                     $h = (array_key_exists('hidden', $it) && $it['hidden']);
                     $filter = $h ? 'opacity:0.4;filter:greyscale(1) brightness(0.6)' : '';
 
-                    $html .= $naWebOS->html_vividButton(
-                        1001, 'float:right;'.$filter,
-                        'btnHideComment',
-                        'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
-                        '',
-                        'na.c.onclick_btnToggleHidden(event);',   // now opens the categories dialog
-                                                        ($h ? 'Show / Categories' : 'Hide / Categories'),
-                                                        '',
-                                                        1001, '(Un)hide & manage categories',
-                                                        'btnCssVividButton_outerBorder.png',
-                                                        'btnCssVividButton.png',
-                                                        $t->themes[$t->theme]['btnHideComment'] ?? $t->themes[$t->theme]['btnEditComment'],
-                                                        '1660_blk_19329_zoom.upperBodyOnly.256x256.png',
-                                                        '', '', '', ''
-                    ).PHP_EOL;
+                    // $html .= $naWebOS->html_vividButton(
+                    //     1001, 'float:right;'.$filter,
+                    //     'btnHideComment',
+                    //     'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
+                    //     '',
+                    //     'na.c.onclick_btnToggleHidden(event);',   // now opens the categories dialog
+                    //                                     ($h ? 'Show / Categories' : 'Hide / Categories'),
+                    //                                     '',
+                    //                                     1001, '(Un)hide & manage categories',
+                    //                                     'btnCssVividButton_outerBorder.png',
+                    //                                     'btnCssVividButton.png',
+                    //                                     $t->themes[$t->theme]['btnHideComment'] ?? $t->themes[$t->theme]['btnEditComment'],
+                    //                                     '1660_blk_19329_zoom.upperBodyOnly.256x256.png',
+                    //                                     '', '', '', ''
+                    // ).PHP_EOL;
 
                     // Dedicated Categories button (same visibility)
                     $html .= $naWebOS->html_vividButton(
@@ -1237,6 +1219,27 @@ class class_naComments {
                         ]);
                     }
                 }
+
+ // History-knop alleen voor Government Authorities
+                if ($t->userIsGovernmentAuthority()) {
+                $html .= $naWebOS->html_vividButton(
+                    1001, 'float:right',
+                    'btnViewHistory',
+                    'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
+                    '',
+                    'na.c.onclick_btnViewHistory(event);',
+                    '',
+                    '',
+                    1001, 'Audit History',
+                    'btnCssVividButton_outerBorder.png',
+                    'btnCssVividButton.png',
+                    $this->themes[$this->theme]['btnHistory'] ?? 'btnCssVividButton.redStone.png',
+                    'btnDocument.png',
+                    '', '', '', ''
+                );
+ };
+
+
                 // $html .= html_viewHistoryButton($it['_id'], [
                 //     'title'        => 'Comment Revision History',
                 //     'contentField' => 'snapshot.msgHTML',   // or just 'msgHTML' if you kept the old format
@@ -2610,6 +2613,24 @@ class class_naComments {
         }
     }
 
+    public function listCategoriesForUser(string $url, bool $onlyThisUrl = true): array
+    {
+        global $naWebOS, $naUsername;
+        $this->ensureCategoryIndexes();
+
+        $db  = $naWebOS->dbs->findConnection('couchdb');
+        $cdb = $db->cdb;
+        $cdb->setDatabase($db->dataSetName('cms_comments'), true);
+
+        $selector = ['type' => 'commentCategory', 'createdBy' => $naUsername ?: 'anonymous'];
+        if ($onlyThisUrl) $selector['url'] = $url;
+
+        $call = $cdb->find(['selector' => $selector, 'limit' => 500]);
+        $out  = json_decode(json_encode($call->body->docs ?? []), true);
+        usort($out, function ($a, $b) { return strcasecmp($a['name'], $b['name']); });
+        return $out;
+    }
+
     /**
      * AJAX-friendly wrapper that returns everything the dialog needs
      * in one round-trip: all categories for the URL + membership of the comment.
@@ -2631,7 +2652,7 @@ class class_naComments {
             return;
         }
 
-        $categories = $this->listCategoriesForUrl($url);
+        $categories = $this->listCategoriesForUser($url, ($in['onlyThisUrl'] ?? '1') === '1');
         $membership = $this->getCommentCategories($commentId);
 
         // Enrich history with category names (in case a category was later deleted)
@@ -2644,7 +2665,7 @@ class class_naComments {
         foreach ($membership['history'] as $h) {
             $h = json_decode(json_encode($h), true);
             $cid = $h['id'] ?? '';
-            $historyEnriched[] = [
+            $historyEnriched[$cid] = [
                 'id'      => $cid,
                 'name'    => $catMap[$cid]['name'] ?? ($h['name'] ?? $cid),
                 'addedAt' => $h['addedAt'] ?? null,
@@ -2657,7 +2678,7 @@ class class_naComments {
             'ok'              => true,
             'categories'      => $categories,
             'current'         => $membership['current'],
-            'history'         => $historyEnriched,
+            'history'         => array_values($historyEnriched),
             'commentHidden'   => false   // filled by caller if needed
         ]);
     }

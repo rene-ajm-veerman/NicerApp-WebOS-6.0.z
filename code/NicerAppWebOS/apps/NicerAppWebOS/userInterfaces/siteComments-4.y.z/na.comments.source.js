@@ -1197,7 +1197,8 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             url  : '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_listCategories.php',
             data : {
                 url       : pageUrl,
-                commentId : commentId
+                commentId : commentId,
+                onlyThisUrl : na.c._catOnlyThisUrl === false ? '0' : '1'
             },
             success : function (raw) {
                 try {
@@ -1233,45 +1234,35 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 
         var html = '';
 
-        // ── History list ──────────────────────────────────────────────
-        html += '<div style="margin-bottom:18px;">'
-        + '<div style="font-weight:600;color:#9cf;margin-bottom:6px;">'
-        + 'Categories this post was ever deposited into</div>';
-
-        if (history.length === 0) {
-            html += '<div style="opacity:0.55;font-size:0.92em;">(none yet)</div>';
-        } else {
-            html += '<ul style="margin:0;padding-left:18px;line-height:1.55;">';
-            history.forEach(function (h) {
-                var gone = h.stillExists === false ? ' <span style="opacity:0.5;">(deleted)</span>' : '';
-                var inNow = current.indexOf(h.id) !== -1
-                ? ' <span style="color:#8f8;">● currently in</span>'
-                : '';
-                html += '<li>' + na.c.escapeHtml(h.name || h.id) + gone + inNow + '</li>';
-            });
-            html += '</ul>';
+        var onlyThis = na.c._catOnlyThisUrl !== false;
+        var ids  = cats.map(function (c) { return c._id; });
+        var keep = na.c._lastCatId;
+        if (ids.indexOf(keep) === -1) {
+            keep = current.filter(function (id) { return ids.indexOf(id) !== -1; })[0] || '';
         }
+        var was = history.map(function (h) { return h.id; });
+
+        html += '<style>'
+        + '.naCatRow{display:block;width:100%;text-align:left;padding:8px 12px;margin:0 0 4px;border-radius:8px;border:1px solid #445;background:#0f0f1a;color:#eee;cursor:pointer}'
+        + '.naCatRow.selected{border-color:#6cf;background:#1f4a73;box-shadow:0 0 8px #6cf}'
+        + '</style>'
+        + '<label style="display:block;margin-bottom:8px;"><input type="checkbox" id="naCatOnlyThisUrl"'
+        + (onlyThis ? ' checked' : '') + '> Only categories of this page</label>'
+        + '<input type="hidden" id="selCategory" value="' + na.c.escapeHtml(keep) + '">'
+        + '<div class="vividScrollpane" style="max-height:35vh;overflow-y:auto;padding:4px;margin-bottom:14px;">';
+
+        if (!cats.length) html += '<div style="opacity:0.6;">(no categories yet)</div>';
+
+        cats.forEach(function (c) {
+            var badge = current.indexOf(c._id) !== -1 ? ' <span style="color:#8f8;">● currently in</span>'
+            : was.indexOf(c._id) !== -1 ? ' <span style="opacity:0.6;">(was in)</span>' : '';
+            html += '<button type="button" class="naCatRow' + (c._id === keep ? ' selected' : '') + '" data-id="' + na.c.escapeHtml(c._id) + '">'
+            + na.c.escapeHtml(c.name) + (c.hidden ? ' [hidden]' : '') + badge
+            + (onlyThis ? '' : '<br><small style="opacity:0.55;">' + na.c.escapeHtml(c.url) + '</small>')
+            + '</button>';
+        });
         html += '</div>';
 
-        // ── Dropdown + action buttons ─────────────────────────────────
-        html += '<div style="margin-bottom:14px;">'
-        + '<label style="display:block;font-weight:600;color:#9cf;margin-bottom:6px;">'
-        + 'Select category</label>'
-        + '<select id="selCategory" class="vividSelect" style="'
-        + 'width:100%;padding:9px 12px;border-radius:8px;border:1px solid #445;'
-        + 'background:#0f0f1a;color:#eee;font-size:1em;">';
-
-        if (cats.length === 0) {
-            html += '<option value="">— no categories yet —</option>';
-        } else {
-            cats.forEach(function (c) {
-                var hiddenMark = c.hidden ? ' [hidden]' : '';
-                html += '<option value="' + na.c.escapeHtml(c._id) + '">'
-                + na.c.escapeHtml(c.name) + hiddenMark
-                + '</option>';
-            });
-        }
-        html += '</select></div>';
 
         // New-category row
         html += '<div style="display:flex;gap:8px;margin-bottom:18px;align-items:center;">'
@@ -1300,6 +1291,17 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         + '</div>';
 
         $('#naCategoriesDialogBody').html(html);
+
+        $('.naCatRow').on('click', function () {
+            $('.naCatRow').removeClass('selected');
+            $(this).addClass('selected');
+            $('#selCategory').val($(this).attr('data-id')).trigger('change');
+        });
+
+        $('#naCatOnlyThisUrl').on('change', function () {
+            na.c._catOnlyThisUrl = this.checked;
+            na.c.openCategoriesDialog({ currentTarget: na.c._catDlg.$entry[0] });
+        });
 
         // Wire events
         na.c._catDlg.current = current;
