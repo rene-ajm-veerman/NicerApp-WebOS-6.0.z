@@ -10,7 +10,7 @@
     outline-offset: 1px;
 }
 
-#naCategoriesDialog button.vividButton:disabled {
+#naCategoriesDialog button.naCatButton:disabled {
     cursor: not-allowed;
 }
 

@@ -2,8 +2,8 @@
 global $naWebOS;
 ?>
 {
-    "whatsThis" : "NicerApp WebOS v6.0.1",
-    "version" : "v6.0.1",
+    "whatsThis" : "NicerApp WebOS v6.1.0",
+    "version" : "v6.1.0",
     "copyright" : [
         "Copyright (C) 2002-2026 \"Rene A.J.M. Veerman\" [rene.veerman.netherlands@gmail.com]"
     ],

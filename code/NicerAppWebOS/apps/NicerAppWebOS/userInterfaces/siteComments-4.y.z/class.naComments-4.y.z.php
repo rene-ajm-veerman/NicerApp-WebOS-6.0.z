@@ -2467,6 +2467,7 @@ class class_naComments {
                 'url'  => $url
             ];
             $call = $cdb->find($selector, true /* use index */, 500);
+            echo '<pre>'.json_encode($selector,JSON_PRETTY_PRINT); var_dump ($call); echo '</pre>'; exit;
             $docs = $call->body->docs ?? [];
             // normalise to plain arrays
             $out = [];
