@@ -23,3 +23,35 @@
     margin-left : 100px !important;
 }
 
+.naComment_msgHTML ol {
+    counter-reset: na-item;
+    list-style: none;          /* hide the default numbers */
+}
+
+.naComment_msgHTML ol li {
+    counter-increment: na-item;
+    margin-left: 140px !important;
+    background: rgba(0, 0, 50, 0.555);
+    color: white;
+    border: 1px solid grey;
+    box-shadow: 2px 2px 4px 3px rgba(0, 0, 0, 0.55);
+    padding: 20px 20px 20px 75px;   /* room for the badge only */
+    position: relative;
+}
+
+.naComment_msgHTML ol li::before {
+    content: counter(na-item) ".";
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    color: black;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.555);
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid grey;
+    box-shadow: 2px 2px 4px 3px rgba(0, 0, 0, 0.55);
+    font-weight: 700;
+    font-size: 1.1em;
+    line-height : 1;
+}

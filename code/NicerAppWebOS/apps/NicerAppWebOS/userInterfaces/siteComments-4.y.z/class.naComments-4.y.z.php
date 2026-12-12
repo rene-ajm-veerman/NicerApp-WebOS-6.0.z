@@ -1594,7 +1594,7 @@ class class_naComments {
         // HTML in the same style as the page-specific view, grouped by page
         $html  = '<link type="text/css" rel="StyleSheet" href="/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-3.0.0/na.comments.css">';
         $html .= '<div class="naComment_header_div"><h2 class="naComments_header">New comments'
-        . ' <span style="font-size:0.75em;opacity:0.8">(since '
+        . ' <span style="font-size:0.75em;opacity:0.555">(since '
         . htmlspecialchars(naDateTimeStr($since, 0))
         . ')</span></h2></div>';
         $html .= '<div class="naComment_results">';
