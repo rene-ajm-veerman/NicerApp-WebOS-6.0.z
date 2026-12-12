@@ -1535,6 +1535,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             success : function (raw) {
                 try {
                     var json = (typeof raw === 'string') ? JSON.parse(raw) : raw;
+                    debugger;
                     if (json.ok) {
                         // refresh dialog so the “[hidden]” marker updates
                         //var dlg = na.c._catDlg;

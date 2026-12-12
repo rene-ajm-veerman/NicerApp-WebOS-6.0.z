@@ -1076,14 +1076,11 @@ class class_naComments {
         ];
         //var_dump ($h);
 
+        $isMine = isset($it['clientUsername'])
+        && na_plainUsername_from_couchdbUsername($it['clientUsername'])
+        === na_plainUsername_from_couchdbUsername($naUsername);
 
-        if (
-            (!array_key_exists('clientUsername', $it) || (
-                na_plainUsername_from_couchdbUsername($it['clientUsername']) === na_plainUsername_from_couchdbUsername($naUsername)
-                && $it['clientUsername'] !== $naUsername
-            ))
-            || $h!==true
-        ) {
+        if (!$h || $isMine || $t->userIsGovernmentAuthority()) {
             $its_id = $it['_id'];
             if (in_array($its_id,$openIDs)) $style='style="display:block"'; else $style='';
             $html = '<div id="naComment_'.($its_id!=='#'?$its_id:'_').'" class="naComment_entry" '.$style.'>'.PHP_EOL;
@@ -2072,6 +2069,24 @@ class class_naComments {
             // Most PHP-on-Couch style clients respect $doc->_rev when present.
             // If your client requires the rev as a separate argument, change to:
             //   $cdb->put($doc->_id, $doc, $doc->_rev);
+            $cats = array_values((array)($doc->categories ?? []));
+            if ($cats && empty($doc->hiddenByAuthority)) {
+                $call = $cdb->find([
+                    'selector' => [
+                        '_id'    => ['$in' => $cats],
+                        'type'   => 'commentCategory',
+                        'hidden' => true
+                    ],
+                    'fields' => ['_id'],
+                    'limit'  => 1
+                ]);
+                if (!empty($call->body->docs)) {
+                    if (empty($doc->hiddenByAuthority)) {
+                        $doc->hidden = false;
+                    }
+                }
+            }
+
             $cdb->put($doc->_id, $doc);
 
             echo json_encode([
