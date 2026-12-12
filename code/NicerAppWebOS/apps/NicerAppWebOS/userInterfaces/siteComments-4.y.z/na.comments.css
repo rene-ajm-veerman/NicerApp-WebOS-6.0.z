@@ -19,6 +19,7 @@
     overflow-y: auto;
 }
 
-.naComment_msgHTML p {
+.naComment_subComments, .naComment_msgHTML p {
     margin-left : 100px !important;
 }
+
