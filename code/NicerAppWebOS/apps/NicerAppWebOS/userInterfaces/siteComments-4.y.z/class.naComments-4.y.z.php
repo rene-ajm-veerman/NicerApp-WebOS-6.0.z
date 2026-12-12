@@ -11,7 +11,8 @@ class class_naComments {
             'btnAddReply' => 'btnCssVividButton.yellow2a.png',
             'btnEditComment'    => 'btnCssVividButton.redStone.png',
             'btnHistory'    => 'btnCssVividButton.redStone.png',
-            'btnHideComment'    => 'btnCssVividButton.redStone.png'
+            'btnHideComment'    => 'btnCssVividButton.redStone.png',
+            'btnManageCategories' => 'btnCssVividButton.redStone.png'
         ],
         'DutchCulture' => [
             'btnMainCommentAdd' => 'btnCssVividButton.orange1c.png',
@@ -19,7 +20,8 @@ class class_naComments {
             'btnAddReply' => 'btnCssVividButton.yellow1a.png',
             'btnEditComment'    => 'btnCssVividButton.redStone.png',
             'btnHistory'    => 'btnCssVividButton.redStone.png',
-            'btnHideComment'    => 'btnCssVividButton.redStone.png'
+            'btnHideComment'    => 'btnCssVividButton.redStone.png',
+            'btnManageCategories' => 'btnCssVividButton.redStone.png'
         ]
     ];
     public $theme = 'simple';//'DutchCulture';
@@ -1168,7 +1170,7 @@ class class_naComments {
                                                             'btnCssVividButton_outerBorder.png',
                                                             'btnCssVividButton.png',
                                                             $t->themes[$t->theme]['btnEditComment'],
-                                                            'btnDocument.png',
+                                                            'btnDocument2.png',
                                                             '', '', '', ''
                         ).PHP_EOL;
                     }
@@ -1200,14 +1202,14 @@ class class_naComments {
                         'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
                         '',
                         'na.c.onclick_btnManageCategories(event);',
-                                                        '',
-                                                        '',
-                                                        1001, 'Manage categories',
-                                                        'btnCssVividButton_outerBorder.png',
-                                                        'btnCssVividButton.png',
-                                                        'btnCssVividButton.greenBlue.png',
-                                                        'btnDocument2.png',          // swap for a folder/playlist icon if you have one
-                                                        '', '', '', ''
+                        '',
+                        '',
+                        1001, 'Manage categories',
+                        'btnCssVividButton_outerBorder.png',
+                        'btnCssVividButton.png',
+                        $t->themes[$t->theme]['btnManageCategories'],
+                        'btnDocumentAdd.png',          // swap for a folder/playlist icon if you have one
+                        '', '', '', ''
                     ).PHP_EOL;
 
                     if ($isOwner) {
