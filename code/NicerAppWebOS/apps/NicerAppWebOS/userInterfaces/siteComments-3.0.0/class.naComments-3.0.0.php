@@ -1374,7 +1374,7 @@ class class_naComments {
                     ];
                     $href = '/view/' . encode_base64_url(json_encode($viewPayload));
 
-                    $html .= '<a href="javascript:na.site.loadContent(event,\'' . htmlspecialchars($href) . '\');" class="nomod" title="' . htmlspecialchars($filename) . '">'
+                    $html .= '<a href="javascript:na.site.loadContent(event,\'' . htmlspecialchars($href) . '\');" class="nomod" style="margin-left:30px" title="' . htmlspecialchars($filename) . '">'
                     .  '<img src="' . ($thumb !== '' ? $thumb : $full) . '" alt="' . htmlspecialchars($filename) . '" loading="lazy"/>'
                     .  '</a>';
                 }
@@ -2291,7 +2291,7 @@ class class_naComments {
             ]);
 
 
-            $html = '<div class="naComment_linkedScreenshots" style="margin-top:10px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">';
+            $html = '<div class="naComment_linkedScreenshots" style="margin-left:30px;margin-top:10px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">';
             $count = 0;
 
             foreach ($urls as $url) {
