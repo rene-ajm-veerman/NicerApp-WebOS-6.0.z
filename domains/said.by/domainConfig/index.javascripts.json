@@ -33,7 +33,7 @@
     "{$webPath}/NicerAppWebOS/na.tinymce.js",
     "{$webPath}/NicerAppWebOS/site-6.y.z.js",
     "{$webPath}/NicerAppWebOS/na.colorGradients-1.2.0.source.js",
-    "{$webPath}/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-3.0.0/na.comments.source.js",
+    "{$webPath}/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/na.comments.source.js",
     "{$webPath}/NicerAppWebOS/apps/NicerAppWebOS/applications/2D/ui/vividProgressbar/vividProgressbar-1.0.0.source.js",
     "{$webPath}/NicerAppWebOS/apps/NicerAppWebOS/applications/2D/ui/jsonViewer/jsonViewer.source.js",
     "{$webPath}/NicerAppWebOS/apps/NicerAppWebOS/applications/2D/naJSON/naJSON-1.0.0.source.js",

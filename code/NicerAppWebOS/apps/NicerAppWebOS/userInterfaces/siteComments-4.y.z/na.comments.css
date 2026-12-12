@@ -1,0 +1,20 @@
+/* Optional polish for the categories dialog */
+
+#naCategoriesDialog .vividDialogContent {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+#naCategoriesDialog select.vividSelect:focus,
+#naCategoriesDialog input:focus {
+    outline: 2px solid #4a9eff;
+    outline-offset: 1px;
+}
+
+#naCategoriesDialog button.vividButton:disabled {
+    cursor: not-allowed;
+}
+
+#naCategoriesDialog ul {
+    max-height: 140px;
+    overflow-y: auto;
+}

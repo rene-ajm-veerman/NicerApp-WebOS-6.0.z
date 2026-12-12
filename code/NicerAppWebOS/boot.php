@@ -192,7 +192,7 @@ NicerApp WebOS from Nicer Enterprises
     //echo '<h1>'.$rootPath_na_dbs.'</h1>'; exit();
 
 
-    require_once ($rootPath_na.'/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-3.0.0/boot.php');
+    require_once ($rootPath_na.'/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/boot.php');
     //echo 'YES'.$rootPath_na; exit();
 
 

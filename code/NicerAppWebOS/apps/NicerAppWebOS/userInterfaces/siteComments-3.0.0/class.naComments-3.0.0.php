@@ -1974,6 +1974,7 @@ class class_naComments {
             if (!isset($doc->clientUsername) || (
                 $doc->clientUsername !== na_plainUsername_from_couchdbUsername($naUsername)
                 && $doc->clientUsername !== $naUsername
+                && $doc->clientUsername !== na_couchdbUsername_from_plainUsername($naUsername)
             )) {
                 echo json_encode(['error' => 'Not allowed']);
                 return;
