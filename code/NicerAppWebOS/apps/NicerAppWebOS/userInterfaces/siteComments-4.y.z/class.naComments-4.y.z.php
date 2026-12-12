@@ -739,7 +739,7 @@ class class_naComments {
             $cdb = $db->cdb;
             $in = &$_GET;
             $fields = [
-                '_id', 'parentID', 'datetimeStr',
+                '_id', 'parentID', 'datetimeStr', 'categories',
                 'clientDatetime', 'clientTZoffset', 'clientIP', 'clientUsername',
                 'editedDatetime', 'editedDatetimeStr', 'editedTZoffset',
                 'msgHTML', 'hidden', 'attachments'
@@ -819,6 +819,7 @@ class class_naComments {
 
                 $results = array_merge_recursive($results, $this->transformResults_findCommand ($call));
             }
+            $this->applyHiddenCategories($results, $cdb);
             //exit();
 
             // Also scan the comments that were just loaded for any mentioned URLs
@@ -1504,7 +1505,7 @@ class class_naComments {
         $cdb->setDatabase($dbName, true);
 
         $fields = [
-            '_id', 'parentID', 'rootItemJSON',
+            '_id', 'parentID', 'rootItemJSON', 'categories',
             'datetimeStr', 'clientDatetime', 'clientTZoffset',
             'clientIP', 'clientUsername',
             'editedDatetime', 'editedDatetimeStr', 'editedTZoffset',
@@ -1570,6 +1571,10 @@ class class_naComments {
 
         if ($limit > 0) {
             $results = array_slice($results, 0, $limit);
+        }
+        $this->applyHiddenCategories($results, $cdb);
+        if (!$includeHidden) {
+            $results = array_values(array_filter($results, function ($c) { return empty($c['hidden']); }));
         }
 
         if ($markSeen && !empty($naUsername)) {
@@ -2466,8 +2471,8 @@ class class_naComments {
                 'type' => 'commentCategory',
                 'url'  => $url
             ];
-            $call = $cdb->find($selector, true /* use index */, 500);
-            echo '<pre>'.json_encode($selector,JSON_PRETTY_PRINT); var_dump ($call); echo '</pre>'; exit;
+            $call = $cdb->find(['selector' => $selector, 'limit' => 500]);
+            //echo '<pre>'.json_encode($selector,JSON_PRETTY_PRINT); var_dump ($call); echo '</pre>'; exit;
             $docs = $call->body->docs ?? [];
             // normalise to plain arrays
             $out = [];
@@ -2516,24 +2521,44 @@ class class_naComments {
         $dbName = $db->dataSetName('cms_comments');
         $cdb->setDatabase($dbName, true);
 
+        $createdBy = $naUsername ?: 'anonymous';
+        $normalize = function ($s) {
+            return mb_strtolower(trim(preg_replace('/\s+/u', ' ', $s)), 'UTF-8');
+        };
+        $duplicate = ['error' => 'You already have a category with that name'];
+
+        // catches categories that already exist with a random _id
+        foreach ($this->listCategoriesForUrl($url) as $c) {
+            if (($c['createdBy'] ?? '') === $createdBy
+                && $normalize($c['name'] ?? '') === $normalize($name)) {
+                echo json_encode($duplicate);
+            return;
+                }
+        }
+
         $now = time();
-        $id  = 'cat_' . bin2hex(random_bytes(8));
+        // same user + page + name = same _id, so CouchDB refuses a second copy
+        $id  = 'cat_' . substr(hash('sha256', json_encode([$createdBy, $url, $normalize($name)])), 0, 32);
 
         $doc = [
-            '_id'       => $id,
-            'type'      => 'commentCategory',
-            'url'       => $url,
-            'name'      => $name,
-            'createdBy' => $naUsername ?: 'anonymous',
-            'createdAt' => $now,
+            '_id'          => $id,
+            'type'         => 'commentCategory',
+            'url'          => $url,
+            'name'         => $name,
+            'createdBy'    => $createdBy,
+            'createdAt'    => $now,
             'createdAtStr' => naDateTimeStr($now, 0),
-            'hidden'    => false
+            'hidden'       => false
         ];
 
         try {
             $cdb->post($doc);
             echo json_encode(['ok' => true, 'category' => $doc]);
         } catch (Exception $e) {
+            if ((int)$e->getCode() === 409) {
+                echo json_encode($duplicate);
+                return;
+            }
             echo json_encode([
                 'errorHTML'       => 'Could not create category',
                 'couchdbErrorMsg' => $e->getMessage()
@@ -2602,6 +2627,7 @@ class class_naComments {
 
         $historyEnriched = [];
         foreach ($membership['history'] as $h) {
+            $h = json_decode(json_encode($h), true);
             $cid = $h['id'] ?? '';
             $historyEnriched[] = [
                 'id'      => $cid,
@@ -2823,7 +2849,23 @@ class class_naComments {
         }
     }
 
+    /** Marks comments in a hidden category as hidden, for this request only. */
+    public function applyHiddenCategories(array &$comments, $cdb): void
+    {
+        $call = $cdb->find([
+            'selector' => ['type' => 'commentCategory', 'hidden' => true],
+            'fields'   => ['_id'],
+            'limit'    => 1000
+        ]);
+        $hiddenIds = array_map(function ($d) { return $d->_id; }, $call->body->docs ?? []);
+        if (!$hiddenIds) return;
 
+        foreach ($comments as $k => $c) {
+            if (array_intersect($c['categories'] ?? [], $hiddenIds)) {
+                $comments[$k]['hidden'] = true;
+            }
+        }
+    }
 }
 function wav($cd) {
     if (array_key_exists('msgHTML',$cd['params']['v'])) {

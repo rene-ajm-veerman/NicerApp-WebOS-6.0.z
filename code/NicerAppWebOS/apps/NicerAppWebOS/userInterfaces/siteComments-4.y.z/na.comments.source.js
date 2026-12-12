@@ -1303,6 +1303,11 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 
         // Wire events
         na.c._catDlg.current = current;
+
+        var keep = na.c._lastCatId;
+        if (!cats.some(function (c) { return c._id === keep; })) keep = current[0];
+        if (keep) $('#selCategory').val(keep);
+
         na.c.updateCategoryButtonStates();
 
         $('#selCategory').on('change', function () {
@@ -1321,6 +1326,8 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
      */
     updateCategoryButtonStates : function () {
         var selId   = $('#selCategory').val();
+        if (selId) na.c._lastCatId = selId;
+
         var current = (na.c._catDlg && na.c._catDlg.current) || [];
         var inCat   = selId && current.indexOf(selId) !== -1;
 
@@ -1365,6 +1372,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     var json = (typeof raw === 'string') ? JSON.parse(raw) : raw;
                     if (json.ok) {
                         // re-open dialog so the new category appears in the list
+                        na.c._lastCatId = json.category._id;
                         na.c.openCategoriesDialog({
                             currentTarget : dlg.$entry.find('#btnHideComment, #btnManageCategories')[0]
                             || dlg.$entry[0]
@@ -1529,10 +1537,14 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     var json = (typeof raw === 'string') ? JSON.parse(raw) : raw;
                     if (json.ok) {
                         // refresh dialog so the “[hidden]” marker updates
-                        var dlg = na.c._catDlg;
-                        na.c.openCategoriesDialog({
-                            currentTarget : dlg.$entry.find('#btnHideComment, #btnManageCategories')[0]
-                            || dlg.$entry[0]
+                        //var dlg = na.c._catDlg;
+                        // na.c.openCategoriesDialog({
+                        //     currentTarget : dlg.$entry.find('#btnHideComment, #btnManageCategories')[0]
+                        //     || dlg.$entry[0]
+                        // });
+                        $('#naCategoriesDialog').fadeOut(150, function () {
+                            $(this).remove();
+                            na.comments.onreload();
                         });
                     } else {
                         alert(json.error || json.errorHTML || 'Toggle failed');
