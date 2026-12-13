@@ -612,6 +612,100 @@ na.defaultDesktopDefinitionCode = na.d3c = {
         return r;
     },
 
+    dv_tte_sc : function () {
+        var
+        r_tl_1 = {
+            "#siteToolbarThemeEditor" : {
+                "mode" : 1,
+                "snapTo" : [
+                    {"element" : "body","edge" : "top" },
+                    {"element" : "body","edge" : "left" }
+                ],
+                "growTo" : "maxY",
+                "growToLimits" : [
+                    { "element" : "#siteTaskbar", "edge" : "top" },
+                ]
+            }
+        },
+        r_tl_2 = {
+            "#siteToolbarThemeEditor" : {
+                "mode" : 1,
+                "snapTo" : [
+                    {"element" : "#siteToolbarTop","edge" : "bottom" },
+                    {"element" : "body","edge" : "left" }
+                ],
+                "growTo" : "maxY",
+                "growToLimits" : [
+                    { "element" : "#siteTaskbar", "edge" : "top" },
+                ]
+            }
+        },
+        r_sc_1 = {
+            "#siteComments" : {
+                "mode" : 1,
+                "snapTo" : [
+                    {"element" : "body","edge" : "top" },
+                    {"element" : "body","edge" : "right" }
+                ],
+                "growTo" : "maxY",
+                "growToLimits" : [
+                    { "element" : "#siteTaskbar", "edge" : "top" },
+                ]
+            }
+        },
+        r_sc_2 = {
+            "#siteComments" : {
+                "mode" : 1,
+                "snapTo" : [
+                    {"element" : "#siteToolbarTop","edge" : "bottom" },
+                    {"element" : "body","edge" : "right" }
+                ],
+                "growTo" : "maxY",
+                "growToLimits" : [
+                    { "element" : "#siteTaskbar", "edge" : "top" },
+                ]
+            }
+        },
+        r_tc_1 = {
+            "#siteContent" : {
+                "mode" : 1,
+                "snapTo" : [
+                    {"element" : "body","edge" : "top" },
+                    {"element" : "#siteToolbarThemeEditor","edge" : "right" }
+                ],
+                "growTo" : "max",
+                "growToLimits" : [
+                    { "element" : "#siteComments", "edge" : "left" },
+                    { "element" : "#siteTaskbar", "edge" : "top" }
+                ]
+
+            }
+        },
+        r_tc_2 = {
+            "#siteContent" : {
+                "mode" : 1,
+                "snapTo" : [
+                    {"element" : "#siteToolbarTop","edge" : "bottom" },
+                    {"element" : "#siteToolbarThemeEditor","edge" : "right" }
+                ],
+                "growTo" : "max",
+                "growToLimits" : [
+                    { "element" : "#siteComments", "edge" : "left" },
+                    { "element" : "#siteTaskbar", "edge" : "top" }
+                ]
+
+            }
+        };
+        var r = {};
+
+        if (na.d.s.visibleDivs.includes('#siteToolbarTop'))
+            r = $.extend(r, r_tl_2, r_sc_2, r_tc_2);
+        else
+            r = $.extend(r, r_tl_1, r_sc_1, r_tc_1);
+
+        return r;
+    },
+
     dv_tl_tte : function () {
         var
         r_tte_1 = {

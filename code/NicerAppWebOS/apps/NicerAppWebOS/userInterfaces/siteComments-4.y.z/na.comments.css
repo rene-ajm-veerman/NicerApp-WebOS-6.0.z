@@ -31,7 +31,6 @@
 .naComment_msgHTML ol li {
     counter-increment: na-item;
     margin-left: 140px !important;
-    background: rgba(0, 0, 50, 0.555);
     color: white;
     border: 1px solid grey;
     box-shadow: 2px 2px 4px 3px rgba(0, 0, 0, 0.55);
