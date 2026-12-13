@@ -849,7 +849,7 @@ class class_naComments {
             //]);
 
             return
-            '<link type="text/css" rel="StyleSheet" href="/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-3.0.0/na.comments.css?v=2026-11-30--01-48CET">'
+            '<link type="text/css" rel="StyleSheet" href="/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/na.comments.css?v=2026-12-13--01-55CET">'
             . $this->formatHeader($rootItemJSON)
             . '<div class="naComment_results">'
             . $this->formatResults($results, $post)

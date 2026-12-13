@@ -1,5 +1,7 @@
 /* Optional polish for the categories dialog */
-
+#siteComments > .vdBackground {
+    background : rgba(0,0,0,0.33) !important;
+}
 #naCategoriesDialog .vividDialogContent {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -53,4 +55,8 @@
     font-weight: 700;
     font-size: 1.1em;
     line-height : 1;
+}
+
+.naComment_entry .newsApp__item__outer__bg {
+    background : none !important;
 }
