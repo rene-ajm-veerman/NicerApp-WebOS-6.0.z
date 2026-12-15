@@ -769,9 +769,10 @@ NicerApp WebOS from Nicer Enterprises
     $fn = dirname(__FILE__).'/apps/siteOperator_boot.php';
     if (file_exists($fn)) require_once ($fn);
 
+    //$naLAN = false;
     /*
     require_once(dirname(__FILE__).'/apps/NicerAppWebOS/application-programmer-interfaces/technology/authentication/paymentSystems/boot.php');
-    
+
     
     // oAuth like login systems and others like that :
     // everything excluding the NicerApp and NicerApp->couchdb login systems, basically.

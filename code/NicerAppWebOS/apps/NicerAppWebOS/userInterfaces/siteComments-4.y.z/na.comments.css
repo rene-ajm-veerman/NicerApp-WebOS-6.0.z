@@ -21,6 +21,27 @@
     overflow-y: auto;
 }
 
+.naComment_categories {
+    background: rgba(255,255,255,0.555);
+    color: purple;
+    padding: 6px 10px;
+    margin: 4px 0 8px 0;
+    border-radius: 8px;
+    clear: both;
+    overflow: hidden;
+}
+
+.naComment_category {
+    float: left;
+    margin: 2px 6px 2px 0;
+    padding: 3px 10px;
+    background: rgba(255,255,255,0.75);
+    border: 1px solid rgba(128,0,128,0.35);
+    border-radius: 12px;
+    font-size: 0.85em;
+    white-space: nowrap;
+}
+
 .naComment_subComments, .naComment_msgHTML p {
     margin-left : 100px !important;
 }

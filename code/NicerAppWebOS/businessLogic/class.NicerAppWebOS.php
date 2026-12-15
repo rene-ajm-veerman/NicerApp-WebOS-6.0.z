@@ -332,7 +332,7 @@ class NicerAppWebOS {
                 */
 
                 global $naUsername;
-                //echo '<pre style="color:blue;">';var_dump($_COOKIE);var_dump($this->dbsAdmin); echo '</pre>';
+                //echo '<pre style="color:blue;">';var_dump($_COOKIE);var_dump($this->dbsAdmin); echo '</pre>'; exit;
                 if (array_key_exists('cdb_loginName',$_COOKIE)) {
                     $un = $_COOKIE['cdb_loginName'];
                     $dn = $naWebOS->domainFolderForDB;
@@ -2680,9 +2680,9 @@ class NicerAppWebOS {
             }
 
             // try to fetch the requested cosmetics data
-            $dbName = $this->dbsAdmin->findConnection('couchdb')->dataSetName('themes');
+            $dbName = $this->dbs->findConnection('couchdb')->dataSetName('themes');
             try {
-                $this->dbsAdmin->findConnection('couchdb')->cdb->setDatabase($dbName, false);
+                $this->dbs->findConnection('couchdb')->cdb->setDatabase($dbName, false);
             } catch (Exception $e) {
                 if ($debug) { echo 'status : Failed : could not open database '.$dbName.'<br/>'.PHP_EOL; exit(); }
             }
@@ -2731,12 +2731,12 @@ class NicerAppWebOS {
                 //'use_index' => 'primaryIndex'
             );
             try {
-                $call = $this->dbsAdmin->findConnection('couchdb')->cdb->find ($findCommand);
+                $call = $this->dbs->findConnection('couchdb')->cdb->find ($findCommand);
             } catch (Exception $e) {
                 $debug = true;
                 if ($debug)     {
                     backtrace();
-                    echo '<pre>info : $findCommand2='; var_dump ($findCommand); echo '.<br/>'.PHP_EOL;
+                    echo '<pre>info : $findCommand2='; var_dump ($findCommand); var_dump ($this->dbs); echo '.<br/>'.PHP_EOL;
                     if (isset($call) && is_object($call)) { echo 'info : $call='; var_dump ($call); echo '.</pre>'.PHP_EOL; }
                     //exit;
                 };
@@ -2767,7 +2767,7 @@ class NicerAppWebOS {
                 setcookie('cdb_loginName', $this->dbs->findConnection('couchdb')->translate_plainUserName_to_couchdbUserName('Guest'), $co);
 //var_dump($_COOKIE);
 */
-               $msg = 'NicerAppWebOS FATAL ERROR : while trying to find in \''.$dbName.'\' as user \''.$this->dbsAdmin->findConnection('couchdb')->username.'\' : '.$e->getMessage();
+               $msg = 'NicerAppWebOS FATAL ERROR : while trying to find in \''.$dbName.'\' as user \''.$this->dbs->findConnection('couchdb')->username.'\' : '.$e->getMessage();
                 echo $msg;
                 //$html = '<script type="text/javascript">var delete_cookie = function(name) { document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:01 GMT;"; }; delete_cookie("cdb_authSession_cookie"); delete_cookie("cdb_loginName"); window.location.reload();</script>';
                 //echo $html;
@@ -2784,7 +2784,7 @@ class NicerAppWebOS {
                     //$debug = true;
                     if ($debug) { echo '$d='; var_dump ($d); }
                     $tn = ( isset($d->theme) ? $d->theme : 'default' );
-                    $d2 = $this->dbsAdmin->findConnection('couchdb')->cdb->get($d->_id)->body;
+                    $d2 = $this->dbs->findConnection('couchdb')->cdb->get($d->_id)->body;
                     //$d2 = &$d;
                     $ret = [
                         $tn => [

@@ -14,7 +14,7 @@ if (!$openToPublic && !$naLAN) {
 global $db;
 global $cdb;
 $cdbDomain = $naWebOS->domainFolderForDB;//str_replace('.','_',$naWebOS->domainFolder);
-$db = $naWebOS->dbsAdmin->findConnection('couchdb');
+$db = $naWebOS->dbs->findConnection('couchdb');
 //echo '<pre>t233:'; var_dump($db->roles); echo '</pre>'; //exit();
 $cdb = $db->cdb;
 global $dataSetName;

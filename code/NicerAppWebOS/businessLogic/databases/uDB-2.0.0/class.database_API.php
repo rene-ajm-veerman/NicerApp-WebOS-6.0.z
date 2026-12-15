@@ -35,7 +35,7 @@ class class_NicerAppWebOS_database_API {
                             'useSSL' => false,
                             "httpAdapter" => "HTTP_CURL",
                             'username' => na_couchdbUsername_from_plainUsername($username),
-                            'password' => null
+                            'password' => 'Guest'
 
                         ]
                     ]

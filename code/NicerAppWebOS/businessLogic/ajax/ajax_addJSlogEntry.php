@@ -43,7 +43,7 @@ function id4db ($id) {
     return $naIP.$filler.date('Y-m-d H:i:s').$filler.$mts.$filler.$_POST['dateTZ'];
 }
 
-$db = $naWebOS->dbsAdmin->findConnection('couchdb');
+$db = $naWebOS->dbs->findConnection('couchdb');
 $cdb = $db->cdb;
 $dataSetName = $cdbDomain.'___analytics';
 //echo $dataSetName; exit();

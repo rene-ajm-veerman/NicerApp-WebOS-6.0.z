@@ -1047,18 +1047,29 @@ class class_naComments {
      * @return array|string
      */
 
-    public function printTree (&$tree, &$openIDs, &$t) {
+    public function printTree (&$tree, &$openIDs, &$t, $catMap = null, $pageUrl = null) {
+        global $naWebOS;
+
+        if ($catMap === null) {
+            $pageUrl = $pageUrl ?: ($_SERVER['HTTP_REFERER'] ?? $naWebOS->url);
+            $categories = $this->listCategoriesForUrl($pageUrl);
+            $catMap = [];
+            foreach ($categories as $c) {
+                $catMap[$c['_id']] = $c;
+            }
+        }
+
         $html = '';
-        foreach ($tree as $idx => $rootItem) {
-            $html .= $t->printItem ($rootItem, $openIDs, $t);
-            if (count($rootItem['children'])>0) {
-                $html .= $t->printTree ($rootItem['children'], $openIDs, $t);
+        foreach ($tree as $rootItem) {
+            $html .= $t->printItem($rootItem, $openIDs, $catMap, $pageUrl, $t);
+            if (!empty($rootItem['children'])) {
+                $html .= $t->printTree($rootItem['children'], $openIDs, $t, $catMap, $pageUrl);
             }
         }
         return $html;
     }
 
-    public function printItem($it, $openIDs, $t) {
+    public function printItem($it, $openIDs, $catMap, $pageURL, $t) {
         global $naLAN;
         global $naIP;
         global $naWebOS;
@@ -1310,6 +1321,42 @@ class class_naComments {
 
 
             $html .= "\t".'</div>'.PHP_EOL;
+
+
+
+
+
+
+            // ── Categories the comment currently belongs to ──────────────────────────────
+            $html .= '<div class="naComment_categories" style="background:rgba(255,255,255,0.555);color:purple;padding:6px 10px;margin:10px;margin-left:100px;border-radius:8px;clear:both;overflow:hidden;">';
+
+            if (!empty($it['categories']) && is_array($it['categories'])) {
+                foreach ($it['categories'] as $catId) {
+                    // $catId is a string like "cat_abc123"
+                    if (isset($catMap[$catId])) {
+                        // works for both full-document map and name-only map
+                        $catName = is_array($catMap[$catId])
+                        ? ($catMap[$catId]['name'] ?? $catId)
+                        : $catMap[$catId];
+                    } else {
+                        $catName = $catId; // fallback (category may have been deleted)
+                    }
+
+                    $html .= '<div class="naComment_category" style="float:left;margin:2px 6px 2px 0;padding:3px 10px;background:rgba(255,255,255,0.45);border:1px solid rgba(128,0,128,0.35);border-radius:12px;font-size:0.85em;white-space:nowrap;">'
+                    . htmlspecialchars($catName)
+                    . '</div>';
+                }
+            } else {
+                $html .= '<div style="float:left;opacity:0.6;font-style:italic;font-size:0.85em;">no categories</div>';
+            }
+
+            $html .= '<div style="clear:both;"></div></div>';
+
+
+
+
+
+
 
 
         //$html .= $t->mode.'<br/>';

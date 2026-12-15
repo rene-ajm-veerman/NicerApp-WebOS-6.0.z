@@ -32,7 +32,11 @@ na.site = {
             '2026-05(May)-22(Friday) 09:30CET (Amsterdam.NL\' timezone)' : '<p>There is no strongest, no weakest. There are only strong times, and weak times.</p>',
             '2026-09(Sep)-28(Monday) 16:33CET (Amsterdam.NL\' timezone)' : '<p>It wasn\'t until after the wheel had been invented, and many other products of technology along with it, that the scourge known as tourism became a reality.</p>',
             '2026-09(Sep)-28(Monday) 16:44CET (Amsterdam.NL\' timezone)' : '<p>Not even coffee can stop the Zen-like forgetfulness of current events, whether imagined or real, of stoned weed or hash.</p>',
-            '2026-09(Sep)-30(Monday) 09:27CET (Amsterdam.NL\' timezone)' : '<p>Look, young martial arts masters and young warriors alike, unless you open up the secrets of your world deeper, wider, and to more than before, this world will never be free of war. This is what *I* (Rene AJM Veerman) believe at least.</p>'
+            '2026-09(Sep)-30(Monday) 09:27CET (Amsterdam.NL\' timezone)' : '<p>Look, young martial arts masters and young warriors alike, unless you open up the secrets of your world deeper, wider, and to more than before, this world will never be free of war. This is what *I* (Rene AJM Veerman) believe at least.</p>',
+            '2026-12(Dec)-13(Sunday) 06:40CET (Amsterdam.NL\' timezone)' : 'those who don\'t know any kung fu, have to resort to lying to secure themselves, their loved ones, and their interests.',
+            '2026-12(Dec)-13(Sunday) 07:01CET (Amsterdam.NL\' timezone)' : 'slow strangulation tactics and strategies in politics will almost always backfire right onto the guilty; the politicians who promoted "the changes" attempted to bring into the world by means of that strangulation.',
+            '2026-12(Dec)-13(Sunday) 07:16CET (Amsterdam.NL\' timezone)' : 'the real root problem we ALL face, the very cause for greed to exist in the first place, is : artificial scarcity.'
+
         }
     },
 
