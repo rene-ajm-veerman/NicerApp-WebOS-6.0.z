@@ -33,6 +33,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     if (!na.c.s.initialized) {
                         na.c.ensureDefaultDateRange();
                         na.c.onload (settings);
+                        na.d.s.visibleDivs.push ('#siteToolbarRight');
                         $(window).resize(function() {
                             $('#siteCommentsEditor').animate({
                                 top : '10%',
