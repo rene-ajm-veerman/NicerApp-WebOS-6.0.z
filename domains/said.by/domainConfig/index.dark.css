@@ -1701,4 +1701,5 @@ left : -400px;
 
 .naComments_toolbarPanel .vividScrollpane {
   height : calc(50% - 50px);
+  overflow : hidden;
 }
