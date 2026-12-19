@@ -332,3 +332,105 @@
 .naComments_hashList a:hover {
     text-decoration: underline;
 }
+
+/* ── siteToolbarRight Categories / Hashtags (4.1.z) ─────────────────────── */
+.naComments_toolbarPanel {
+    padding: 10px;
+    color: #eee;
+    overflow: hidden;
+}
+.naComments_toolbarHeading {
+    margin: 0 0 8px 0;
+    font-size: 1.1em;
+    color: #a0d0ff;
+    border-bottom: 1px solid rgba(120,180,255,0.35);
+    padding-bottom: 4px;
+    clear: both;
+}
+.naComments_catList,
+.naComments_hashList {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px 0;
+    overflow: hidden;          /* contain the floated items */
+}
+.naComments_toolbarItem {
+    float: left;
+    position: relative;
+    margin: 3px 6px 3px 0;
+    padding: 4px 10px;
+    background: rgba(30,60,100,0.55);
+    border: 1px solid rgba(120,180,255,0.45);
+    border-radius: 12px;
+    font-size: 0.9em;
+    white-space: nowrap;
+    cursor: default;
+    transition: background 0.15s, border-color 0.15s;
+}
+.naComments_toolbarItem:hover,
+.naComments_toolbarItemHover {
+    background: rgba(50,100,160,0.75);
+    border-color: rgba(160,210,255,0.85);
+}
+.naComments_toolbarLabel {
+    color: #7bed9f;
+}
+.naComments_hashList .naComments_toolbarLabel {
+    color: #74b9ff;
+}
+.naComments_toolbarCount {
+    opacity: 0.65;
+    font-size: 0.85em;
+    margin-left: 2px;
+}
+.naComments_toolbarEmpty {
+    float: left;
+    opacity: 0.6;
+    font-size: 0.9em;
+    padding: 4px 0;
+    list-style: none;
+}
+
+/* Sub-menu that appears on hover */
+.naComments_toolbarSubmenu {
+    display: none;
+    position: absolute;
+    left: 100%;
+    top: 0;
+    min-width: 180px;
+    max-width: 280px;
+    max-height: 240px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+    background: rgba(15, 20, 40, 0.94);
+    border: 1px solid rgba(120,180,255,0.55);
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+    z-index: 1000000100;
+}
+.naComments_toolbarSubmenuVisible {
+    display: block !important;
+}
+.naComments_toolbarSubItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 5px 12px;
+    font-size: 0.85em;
+    color: #ddd;
+    white-space: nowrap;
+}
+.naComments_toolbarSubItem:hover {
+    background: rgba(60,120,200,0.35);
+}
+.naComments_subPoster {
+    color: #a0e0ff;
+    font-weight: 600;
+}
+.naComments_subAgo {
+    color: #aaa;
+    font-size: 0.9em;
+}

@@ -1,10 +1,13 @@
+na.d.s.visibleDivs.push ('#siteToolbarRight');
+na.d.s.visibleDivs.push ('#siteComments');
+
 na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] = na.comments = na.c = {
     //settings : { current : { mediaFolderView : 'view' } },
     about : {
         author : 'Rene AJM Veerman and Grok.com',
         copyright : '(C) 2026 by Rene AJM Veerman and grok.com',
         license : 'MIT',
-        version : '4.1.z'
+        version : '4.y.z'
     },
     settings : {
         initialized : false,
@@ -33,7 +36,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     if (!na.c.s.initialized) {
                         na.c.ensureDefaultDateRange();
                         na.c.onload (settings);
-                        na.d.s.visibleDivs.push ('#siteToolbarRight');
                         $(window).resize(function() {
                             $('#siteCommentsEditor').animate({
                                 top : '10%',
@@ -100,7 +102,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
     onreload : async function () {
         na.c.ensureDefaultDateRange();
         var
-        url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.1.z/ajax_getNewComments.php',
+        url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_getNewComments.php',
         fncn = 'na.comments.onreload()',
         data = {
             url : document.location.href.replace(document.location.search,'').replace(/\\\//g, '/')+document.location.search,
@@ -388,7 +390,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 
     reloadWithDateRange : function () {
         na.c.ensureDefaultDateRange();
-        var url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.1.z/ajax_getNewComments.php',
+        var url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_getNewComments.php',
         data = {
             url     : document.location.href.replace(document.location.search,'').replace(/\\\//g, '/') + document.location.search,
             openIDs : (typeof na.c.openIDs === 'function') ? na.c.openIDs() : '[]',
@@ -445,63 +447,210 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
     },
 
     /**
-     * Very light-weight population of #siteToolbarRight with categories & hashtags
-     * found in the currently rendered comments.  Can be replaced later by a
-     * proper AJAX call to ajax_listCategories.php + hashtag index.
+     * Relative time helper (e.g. "3 hours ago", "just now").
+     * Accepts unix timestamp (seconds) or a parseable date string.
+     */
+    relativeTimeAgo : function (ts) {
+        if (!ts) return 'unknown';
+        var t = (typeof ts === 'number') ? ts : (Date.parse(ts) / 1000);
+        if (isNaN(t)) return 'unknown';
+        var now = Math.floor(Date.now() / 1000);
+        var diff = Math.max(0, now - t);
+        if (diff < 45) return 'just now';
+        if (diff < 90) return '1 minute ago';
+        if (diff < 3600) return Math.floor(diff / 60) + ' minutes ago';
+        if (diff < 5400) return '1 hour ago';
+        if (diff < 86400) return Math.floor(diff / 3600) + ' hours ago';
+        if (diff < 129600) return '1 day ago';
+        if (diff < 2592000) return Math.floor(diff / 86400) + ' days ago';
+        if (diff < 3888000) return '1 month ago';
+        return Math.floor(diff / 2592000) + ' months ago';
+    },
+
+    /**
+     * Build #siteToolbarRight Categories + Hashtags lists from currently
+     * rendered comments. Category names that contain spaces are kept intact
+     * (we read the rendered .naComment_category nodes, not a split string).
+     * Each item is a vividMenu-style entry (float:left) with mouseover/out
+     * handlers that open a submenu listing poster + last-edit age.
      */
     populateToolbarRightFromDom : function () {
         var $tb = $('#siteToolbarRight .vividDialogContent, #siteToolbarRight');
         if (!$tb.length) return;
 
+        // maps: name -> { count, entries: [ {username, ago, id} ] }
         var cats = {}, hashes = {};
+
         $('.naComment_entry').each(function () {
-            // categories stored as data-attribute or in a hidden span if present
-            var catStr = $(this).attr('data-categories') || $('.naComment_categories', this).text() || '';
-            catStr.split(/[\s,]+/).forEach(function (c) {
-                c = c.trim();
-                if (c) cats[c] = (cats[c] || 0) + 1;
+            var $entry = $(this);
+            var username = ($entry.find('.naComment_username').first().text() ||
+                            $entry.find('.naComment_clientUsername').first().text() ||
+                            'Guest').trim();
+            var commentId = ($entry.find('.naComment_id').first().text() || '').trim();
+
+            // Prefer editedDatetime when present, else clientDatetime
+            var editedTs = ($entry.find('.naComment_editedDatetime').first().text() || '').trim();
+            var clientTs = ($entry.find('.naComment_clientDatetime').first().text() || '').trim();
+            var tsSource = editedTs || clientTs;
+            var ago = na.c.relativeTimeAgo(tsSource);
+
+            var entryInfo = { username: username, ago: ago, id: commentId };
+
+            // Categories: read the already-rendered name chips (preserves spaces)
+            $entry.find('.naComment_category').each(function () {
+                var c = $(this).text().trim();
+                if (!c || c.toLowerCase() === 'no categories') return;
+                if (!cats[c]) cats[c] = { count: 0, entries: [] };
+                cats[c].count++;
+                cats[c].entries.push(entryInfo);
             });
-            // hashtags from the rendered HTML
-            var html = $('.naComment_msgHTML', this).html() || '';
+
+            // Hashtags from message HTML
+            var html = $entry.find('.naComment_msgHTML').html() || '';
             var m = html.match(/#([\w\-]+)/g) || [];
             m.forEach(function (h) {
                 h = h.replace(/^#/, '');
-                if (h) hashes[h] = (hashes[h] || 0) + 1;
+                if (!h) return;
+                if (!hashes[h]) hashes[h] = { count: 0, entries: [] };
+                hashes[h].count++;
+                hashes[h].entries.push(entryInfo);
             });
         });
 
-        var html = '<div class="naComments_toolbarPanel" style="padding:10px;color:#eee;">';
-        html += '<h3 style="margin:0 0 8px 0;font-size:1.1em;">Categories</h3><ul class="naComments_catList" style="list-style:none;padding:0;margin:0 0 16px 0;">';
+        // Keep a lookup so the mouse handlers can find the submenu data
+        na.c._toolbarMeta = { cats: cats, hashes: hashes };
+
+        var html = '<div class="naComments_toolbarPanel">';
+        html += '<h3 class="naComments_toolbarHeading">Categories</h3>';
+        html += '<ul class="naComments_catList vividMenu_mainUL" id="naComments_catMenu">';
+
         var catKeys = Object.keys(cats).sort();
         if (catKeys.length === 0) {
-            html += '<li style="opacity:0.6;font-size:0.9em;">(none in current window)</li>';
+            html += '<li class="naComments_toolbarEmpty">(none in current window)</li>';
         } else {
             catKeys.forEach(function (c) {
-                html += '<li style="margin:4px 0;"><a href="#" style="color:#7bed9f;" onclick="return false;">' +
-                        $('<div>').text(c).html() + '</a> <span style="opacity:0.6;font-size:0.85em;">(' + cats[c] + ')</span></li>';
+                var safe = na.c.escapeHtml(c);
+                var key  = encodeURIComponent(c);
+                html += '<li class="naComments_toolbarItem vividMenu_item has-submenu"'
+                     +  ' data-kind="cat" data-key="' + key + '"'
+                     +  ' onmouseover="na.c.toolbarItemMouseOver(this,event)"'
+                     +  ' onmouseout="na.c.toolbarItemMouseOut(this,event)">'
+                     +  '<span class="naComments_toolbarLabel">' + safe + '</span>'
+                     +  ' <span class="naComments_toolbarCount">(' + cats[c].count + ')</span>'
+                     +  '<ul class="naComments_toolbarSubmenu submenu" style="display:none;"></ul>'
+                     +  '</li>';
             });
         }
         html += '</ul>';
 
-        html += '<h3 style="margin:0 0 8px 0;font-size:1.1em;">Hashtags</h3><ul class="naComments_hashList" style="list-style:none;padding:0;margin:0;">';
+        html += '<h3 class="naComments_toolbarHeading">Hashtags</h3>';
+        html += '<ul class="naComments_hashList vividMenu_mainUL" id="naComments_hashMenu">';
+
         var hashKeys = Object.keys(hashes).sort();
         if (hashKeys.length === 0) {
-            html += '<li style="opacity:0.6;font-size:0.9em;">(none in current window)</li>';
+            html += '<li class="naComments_toolbarEmpty">(none in current window)</li>';
         } else {
             hashKeys.forEach(function (h) {
-                html += '<li style="margin:4px 0;"><a href="#" style="color:#74b9ff;" onclick="return false;">#' +
-                        $('<div>').text(h).html() + '</a> <span style="opacity:0.6;font-size:0.85em;">(' + hashes[h] + ')</span></li>';
+                var safe = na.c.escapeHtml(h);
+                var key  = encodeURIComponent(h);
+                html += '<li class="naComments_toolbarItem vividMenu_item has-submenu"'
+                     +  ' data-kind="hash" data-key="' + key + '"'
+                     +  ' onmouseover="na.c.toolbarItemMouseOver(this,event)"'
+                     +  ' onmouseout="na.c.toolbarItemMouseOut(this,event)">'
+                     +  '<span class="naComments_toolbarLabel">#' + safe + '</span>'
+                     +  ' <span class="naComments_toolbarCount">(' + hashes[h].count + ')</span>'
+                     +  '<ul class="naComments_toolbarSubmenu submenu" style="display:none;"></ul>'
+                     +  '</li>';
             });
         }
         html += '</ul></div>';
 
-        // Only replace the content area if it looks empty or already belongs to us
         var $content = $('#siteToolbarRight .vividDialogContent').first();
         if ($content.length) {
             $content.html(html);
         } else {
             $tb.html(html);
         }
+
+        // Optional: if the full naVividMenu class is present, initialise the two lists
+        // so they get the framework's visual treatment. Safe no-op when absent.
+        try {
+            if (typeof naVividMenu === 'function') {
+                if (document.getElementById('naComments_catMenu')) {
+                    new naVividMenu('naComments_catMenu');
+                }
+                if (document.getElementById('naComments_hashMenu')) {
+                    new naVividMenu('naComments_hashMenu');
+                }
+            }
+        } catch (e) { /* ignore */ }
+    },
+
+    /**
+     * onmouseover handler for a category / hashtag toolbar item.
+     * Populates the nested <ul> with poster + relative last-edit time and shows it.
+     */
+    toolbarItemMouseOver : function (el, event) {
+        if (!el) return;
+        clearTimeout(el._naHideTimer);
+        el._naHideTimer = null;
+
+        var $li = $(el);
+        var kind = $li.attr('data-kind');
+        var key  = decodeURIComponent($li.attr('data-key') || '');
+        var meta = na.c._toolbarMeta || {};
+        var bucket = (kind === 'hash') ? meta.hashes : meta.cats;
+        var info = bucket && bucket[key];
+        if (!info) return;
+
+        var $sub = $li.children('.naComments_toolbarSubmenu').first();
+        if (!$sub.length) return;
+
+        // Build submenu content only once (or when count changes)
+        if ($sub.data('built-for') !== info.count) {
+            var subHtml = '';
+            // de-duplicate by comment id while preserving order
+            var seen = {};
+            info.entries.forEach(function (e) {
+                if (seen[e.id]) return;
+                seen[e.id] = true;
+                subHtml += '<li class="naComments_toolbarSubItem">'
+                        +  '<span class="naComments_subPoster">' + na.c.escapeHtml(e.username) + '</span>'
+                        +  '<span class="naComments_subAgo">' + na.c.escapeHtml(e.ago) + '</span>'
+                        +  '</li>';
+            });
+            if (!subHtml) {
+                subHtml = '<li class="naComments_toolbarSubItem naComments_toolbarEmpty">(no details)</li>';
+            }
+            $sub.html(subHtml).data('built-for', info.count);
+        }
+
+        // Position & show
+        $sub.css({
+            display  : 'block',
+            position : 'absolute',
+            zIndex   : 1000000100,
+            left     : ($li.outerWidth() + 4) + 'px',
+            top      : '0px'
+        }).addClass('naComments_toolbarSubmenuVisible');
+
+        $li.addClass('naComments_toolbarItemHover');
+    },
+
+    /**
+     * onmouseout handler – delays a little so the user can move into the submenu.
+     */
+    toolbarItemMouseOut : function (el, event) {
+        if (!el) return;
+        var $li = $(el);
+        clearTimeout(el._naHideTimer);
+        el._naHideTimer = setTimeout(function () {
+            // if the mouse is now over the submenu, keep it open
+            var $sub = $li.children('.naComments_toolbarSubmenu').first();
+            if ($sub.is(':hover') || $li.is(':hover')) return;
+            $sub.css('display', 'none').removeClass('naComments_toolbarSubmenuVisible');
+            $li.removeClass('naComments_toolbarItemHover');
+        }, 180);
     },
 
 

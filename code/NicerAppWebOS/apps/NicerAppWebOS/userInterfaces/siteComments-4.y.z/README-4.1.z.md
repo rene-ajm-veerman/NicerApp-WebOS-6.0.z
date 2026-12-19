@@ -1,6 +1,6 @@
 # siteComments-4.1.z
 
-Upgrade of `siteComments-4.y.z` with the following changes requested 2026-12-19:
+Upgrade of `siteComments-4.y.z` with the following changes:
 
 ## Performance / date window
 - New POST parameters: `loadBeginDatetime` and `loadEndDatetime` (unix timestamps).
@@ -17,9 +17,20 @@ Upgrade of `siteComments-4.y.z` with the following changes requested 2026-12-19:
 
 ## Categories & hashtags in #siteToolbarRight
 - After each reload the client scans the currently rendered comments and populates
-  `#siteToolbarRight` with a simple Categories + Hashtags list (counts included).
-- This is a lightweight DOM-based first version. You can later replace it with a
-  proper AJAX call to `ajax_listCategories.php` + a hashtag index.
+  `#siteToolbarRight` with Categories + Hashtags lists (counts included).
+- **Category names that contain spaces are kept intact** (reads the rendered
+  `.naComment_category` chips instead of splitting a string on whitespace).
+- Every item under Categories and Hashtags:
+  - has `float: left`
+  - is a `vividMenu_item` / `has-submenu` entry
+  - calls `na.c.toolbarItemMouseOver(this, event)` on mouseover
+  - calls `na.c.toolbarItemMouseOut(this, event)` on mouseout
+- On hover a sub-menu appears listing, for each matching comment:
+  - the poster's display name
+  - how long ago the comment was last edited (or posted if never edited)
+- Sub-menu content is built from the DOM of the currently loaded window.
+- Optional: if the global `naVividMenu` class is present it is initialised on the
+  two lists so they pick up the framework's visual behaviour.
 
 ## Desktop definition (said.by)
 You will still need a small change in:
@@ -34,10 +45,10 @@ A suggested rule is included in `desktopDefinition-snippet.json` in this folder.
 1. Copy the whole `siteComments-4.1.z` folder next to the existing `siteComments-4.y.z`.
 2. Make sure your boot / class loader picks up `class.naComments-4.1.z.php`
    (or rename / symlink as needed).
-3. Update any hard-coded paths that still point to `siteComments-4.y.z`
-   (the JS already points to the 4.1.z ajax endpoint).
+3. All AJAX paths inside `na.comments.source.js` already point at
+   `siteComments-4.1.z`.
 4. Apply the desktop-definition snippet if you want the right toolbar to appear automatically.
-5. Hard-refresh the browser.
+5. Hard-refresh the browser (Ctrl+Shift+R).
 
 Enjoy!
 

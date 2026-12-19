@@ -5,37 +5,7 @@
         "/domainConfig/index.desktopDefinition.code.js" : "codeObject::na.defaultDesktopDefinitionCode::aka::na.d3c"
     },
     "jsCodeParamsFor:::na.desktop.parseOptions" : [
-    {
-            "_comment": "Add this object into the jsCodeParamsFor:::na.desktop.parseOptions array in index.desktopDefinition.default.json",
-            "jsCodeParam:::conditions" : [
-                { "jsVar" : "na.d.s.visibleDivs", "jsVarIncludes" : "#siteComments" }
-            ],
-            "jsCodeParam:::conditionsMet" : {
-                "#siteToolbarRight" : {
-                "mode" : 1,
-                "snapTo" : [
-                    {"element" : "body", "edge" : "top"},
-                    {"element" : "body", "edge" : "right"}
-                ],
-                "growTo" : "maxY",
-                "growToLimits" : [
-                    { "element" : "#siteTaskbar", "edge" : "top" }
-                ]
-                },
-                "#siteComments" : {
-                "mode" : 1,
-                "snapTo" : [
-                    {"element" : "body", "edge" : "top"},
-                    {"element" : "#siteToolbarRight", "edge" : "left"}
-                ],
-                "growTo" : "maxY",
-                "growToLimits" : [
-                    { "element" : "#siteTaskbar", "edge" : "top" }
-                ]
-                }
-            },
-            "jsCodeParam:::conditionsFailed" : {}
-        },
+
         {
             "jsCodeParam:::conditions" : [ { "jsVar" : "na.d.s.visibleDivs", "jsVarIncludes" : "#siteToolbarTop" } ],
             "jsCodeParam:::conditionsMet" : {
@@ -107,6 +77,36 @@
             "jsCodeFunction:::na.d3c.areDivsVisible('visible::#siteToolbarThemeEditor,#siteComments,,invisible::#siteToolbarRight,#siteToolbarLeft');" : "jsCodeParam_conditionsMet:::na.d3c.dv_tte_sc",
             "jsCodeFunction:::na.d3c.areDivsVisible('visible::#siteToolbarThemeEditor,#siteToolbarRight,,invisible::#siteComments,#siteToolbarLeft');" : "jsCodeParam_conditionsMet:::na.d3c.dv_tte_tr",
             "jsCodeFunction:::na.d3c.areDivsVisible('visible::#siteToolbarLeft,#siteToolbarThemeEditor,,invisible::#siteComments,#siteToolbarRight');" : "jsCodeParam_conditionsMet:::na.d3c.dv_tl_tte"
+        },  {
+            "_comment": "Add this object into the jsCodeParamsFor:::na.desktop.parseOptions array in index.desktopDefinition.default.json",
+            "jsCodeParam:::conditions" : [
+                { "jsVar" : "na.d.s.visibleDivs", "jsVarIncludes" : "#siteComments" }
+            ],
+            "jsCodeParam:::conditionsMet" : {
+                "#siteToolbarRight" : {
+                "mode" : 1,
+                "snapTo" : [
+                    {"element" : "body", "edge" : "top"},
+                    {"element" : "body", "edge" : "right"}
+                ],
+                "growTo" : "maxY",
+                "growToLimits" : [
+                    { "element" : "#siteTaskbar", "edge" : "top" }
+                ]
+                },
+                "#siteComments" : {
+                "mode" : 1,
+                "snapTo" : [
+                    {"element" : "body", "edge" : "top"},
+                    {"element" : "#siteToolbarRight", "edge" : "left"}
+                ],
+                "growTo" : "maxY",
+                "growToLimits" : [
+                    { "element" : "#siteTaskbar", "edge" : "top" }
+                ]
+                }
+            },
+            "jsCodeParam:::conditionsFailed" : {}
         }
     ]
 }
