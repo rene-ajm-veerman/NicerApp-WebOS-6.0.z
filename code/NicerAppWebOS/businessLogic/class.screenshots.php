@@ -798,7 +798,7 @@ $url = trim($url);
         . escapeshellarg($url) . ' '
         . escapeshellarg($paths['absolute']);
 
-        echo "<div class=\"phpError\">Starting unix process : $cmd</div>";
+        //echo "<div class=\"phpError\">Starting unix process : $cmd</div>";
 
         // Clean environment for Node / Puppeteer
         $env = [
@@ -838,9 +838,9 @@ $url = trim($url);
         }
 
         $errorText = implode("\n", $output);
-        echo "<pre class=\"phpError\">Node output:\n" . htmlspecialchars($errorText) . "</pre>";
+        //echo "<pre class=\"phpError\">Node output:\n" . htmlspecialchars($errorText) . "</pre>";
         $errorText = implode("\n", $output);
-        echo "<pre class=\"phpError\">Node output:\n" . htmlspecialchars($errorText) . "</pre>";
+        //echo "<pre class=\"phpError\">Node output:\n" . htmlspecialchars($errorText) . "</pre>";
 
         $success = ($returnCode === 0 && file_exists($paths['absolute']));
 
