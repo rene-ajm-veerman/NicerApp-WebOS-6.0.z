@@ -712,27 +712,27 @@ $url = trim($url);
         $now = date('Y-m-d H:i:s');
         $id  = $job['_id'];
 
-        echo "<div class=\"phpError\"><span class=\"backdropped\">claimNextJob: attempting to claim {$id}</span><br/>";
+        //echo "<div class=\"phpError\"><span class=\"backdropped\">claimNextJob: attempting to claim {$id}</span><br/>";
 
         try {
-	$step = 0;
+            $step = 0;
             // Use the raw CouchDB client directly
             $cdb = $this->db->cdb;   // or whatever the wrapper exposes
             if (method_exists($this->db, 'getRawCdb')) {
                 $cdb = $this->db->getRawCdb();
             }
-	$step = 1;
+            $step = 1;
 
             $cdb->setDatabase($this->table);
-	    $step = 1.1;
+            $step = 1.1;
             $current = $cdb->get($id);
-	    $step = 1.2;
+            $step = 1.2;
             $rev = $current->body->_rev ?? null;
-	    $step = 1.3;
+            $step = 1.3;
 
             if (!$rev) {
                 echo "<span class=\"backdropped\">claimNextJob: no _rev for {$id}</span><br/>";
-		$step = 1.4;
+            $step = 1.4;
                 return null;
             }
 		    $step = 2;
@@ -745,18 +745,18 @@ $url = trim($url);
                 'attempts' => ($job['attempts'] ?? 0) + 1,
                                       '_rev'     => $rev
             ]);
-	    $step = 3;
+            $step = 3;
 
             $cdb->put($id, $updatedDoc);
-            echo "<span class=\"backdropped\">claimNextJob: successfully claimed {$id}</span></div>";
-	    $step = 4;
+            //echo "<span class=\"backdropped\">claimNextJob: successfully claimed {$id}</span></div>";
+            $step = 4;
 
             return $updatedDoc;
 
         } catch (Throwable $e) {
             echo "<div class=\"phpError\"><div class\"backdropped phpError\">claimNextJob EXCEPTION ($step): " . $e->getMessage() . "</div>";
-	    $t = $e->getTraceAsString();
-	    echo '<pre class="backdropped phpError">'.$t.'</pre></div></div>';
+            $t = $e->getTraceAsString();
+            echo '<pre class="backdropped phpError">'.$t.'</pre></div></div>';
             return null;
         }
     }
