@@ -181,7 +181,7 @@ border-bottom-color: #1a1a1a;
   color:yellow;
 }
 
-.naComment_header_div { display:grid;justify-items:center; grid-template-columns: repeat(2, 1fr);}
+.naComment_header_div { display:grid;justify-items:center; grid-template-columns: repeat(4, 1fr);}
 .naComment_header_div div { align-self: center; }
 
 .naComment_header { display : flex; flex-direction : column; }
@@ -1682,4 +1682,19 @@ left : -400px;
   transform: scale(1.08);
   background: rgba(200, 30, 30, 0.7);
   color: #fff;
+}
+
+.naComments_subAgo .naDateTimeHeader { color : grey; }
+
+.naComments_toolbarSubmenu {
+  display: flex !important;        /* keep !important only where it's needed, see below */
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  width: max-content !important;   /* = width of the widest <li> (+ padding/border) */
+  min-width: 0 !important;
+  max-width: calc(100vw - 16px) !important;  /* never wider than the window */
+}
+.naComments_toolbarSubmenu > li {
+  flex: 0 0 auto;                  /* don't let max-height squash the items; the ul scrolls instead */
+  /* white-space: nowrap;  <- optional: forces each li onto one line */
 }

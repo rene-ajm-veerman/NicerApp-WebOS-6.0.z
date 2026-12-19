@@ -70,9 +70,7 @@ class naVividMenu {
         opacity: '0',
         top: 'auto',
         left: '12px',
-        width: '25vw',
-        maxWidth: '25vw',
-        minWidth: '0',
+        width: 'auto',
         height: 'auto',
         maxHeight: '65vh',
         overflow: 'auto',
@@ -158,8 +156,7 @@ class naVividMenu {
             top: (menuRect.top + 20) + 'px',
             left: (menuRect.left + 20 + d * 20) + 'px',  // slight indent per depth
             bottom: 'auto',          // critical: stop anchoring to bottom of screen
-            width: '25vw',
-            maxWidth: '25vw',
+            width: 'auto',
             height: 'auto',
             maxHeight: '65vh',
             zIndex: String(1000000001 + d)

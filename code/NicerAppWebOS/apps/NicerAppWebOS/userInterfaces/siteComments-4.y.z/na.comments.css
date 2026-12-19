@@ -434,3 +434,18 @@
     color: #aaa;
     font-size: 0.9em;
 }
+
+
+
+
+#siteToolbarRight .naComments_toolbarHeading { flex: 0 0 auto; }
+
+#naComments_catMenu,
+#naComments_hashMenu {
+position: relative !important;
+top: auto !important;
+height: auto !important;
+max-height: 40vh;      /* tweak: each list scrolls instead of overflowing */
+overflow-y: auto;
+flex: 0 1 auto;
+}

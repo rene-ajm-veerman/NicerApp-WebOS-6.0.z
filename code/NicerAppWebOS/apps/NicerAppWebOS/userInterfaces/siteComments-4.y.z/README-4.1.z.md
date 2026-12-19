@@ -5,8 +5,8 @@ Upgrade of `siteComments-4.y.z` with the following changes:
 ## Performance / date window
 - New POST parameters: `loadBeginDatetime` and `loadEndDatetime` (unix timestamps).
 - Legacy `dateFrom` / `dateTo` still accepted.
-- **Defaults**: `loadEndDatetime = time()`, `loadBeginDatetime = time() - 3 days`.
-- Never loads the entire history any more.
+- **Defaults**: `loadEndDatetime = time()`, `loadBeginDatetime = time() - 10 years`.
+- Default window is 10 years (was 3 days — that was hiding older diary comments). Use the date buttons or Load more to narrow/expand.
 
 ## UI layout
 - Header (Comments title + Add Comment button + 2 date-picker buttons) stays above the list.

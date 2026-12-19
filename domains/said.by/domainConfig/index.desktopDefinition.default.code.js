@@ -792,6 +792,38 @@ na.defaultDesktopDefinitionCode = na.d3c = {
             r = $.extend(r, r_tte_1, r_tc_1);
 
         return r;
-    }
+    },
 
+    dv_sc_tr : function () {
+        var
+        r_sc_tr_1 = {
+            "#siteComments" : {
+                "mode" : 1,
+                "snapTo" : [
+                    {"element" : "body","edge" : "top" },
+                    {"element" : "body","edge" : "left" }
+                ],
+                "growTo" : "maxY",
+                "growToLimits" : [
+                    { "element" : "#siteTaskbar", "edge" : "top" },
+                ]
+            },
+            "#siteToolbarRight" : {
+                "mode" : 1,
+                "snapTo" : [
+                    {"element" : "body","edge" : "top" },
+                    {"element" : "body","edge" : "right" }
+                ],
+                "growTo" : "maxY",
+                "growToLimits" : [
+                    { "element" : "#siteTaskbar", "edge" : "top" },
+                ]
+            }
+        };
+        var r = {};
+
+        r = $.extend(r, r_sc_tr_1);
+
+        return r;
+    }
 };

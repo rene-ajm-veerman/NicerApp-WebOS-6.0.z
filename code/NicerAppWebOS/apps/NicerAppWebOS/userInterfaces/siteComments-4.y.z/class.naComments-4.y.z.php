@@ -903,7 +903,7 @@ class class_naComments {
                                      'btnCssVividButton.png',
                                      $this->themes[$this->theme]['btnMainCommentAdd'],
                                      'btnDocument2.png',
-                                     '', 'Add comment', '', ''
+                                     '', '', '', ''
         ).PHP_EOL
         .$naWebOS->html_vividButton (
             1000, 'float:right',
@@ -918,7 +918,7 @@ class class_naComments {
                                      'btnCssVividButton.png',
                                      'btnCssVividButton.yellow1a.png',
                                      'pngtree-calendar-3d-icon-isolated-on-a-transparent-background-symbolizing-schedules-and-png-image_20358144.png',
-                                     '', 'Pick begin date', '', ''
+                                     '', '', '', ''
         ).PHP_EOL
         .$naWebOS->html_vividButton (
             1000, 'float:right',
@@ -933,7 +933,7 @@ class class_naComments {
                                      'btnCssVividButton.png',
                                      'btnCssVividButton.yellow1a.png',
                                      'calendar.png',
-                                     '', 'Pick end date', '', ''
+                                     '', '', '', ''
         ).PHP_EOL
         .'</div>'.PHP_EOL;
         return $html;

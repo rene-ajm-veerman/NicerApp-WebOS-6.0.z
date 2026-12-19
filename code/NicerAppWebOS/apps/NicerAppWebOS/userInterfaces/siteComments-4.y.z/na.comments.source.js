@@ -87,7 +87,9 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 
     /**
      * Ensure loadBeginDatetime / loadEndDatetime have sensible defaults:
-     * loadEndDatetime = now, loadBeginDatetime = now - 3 days.
+     * loadEndDatetime = now, loadBeginDatetime = now - 10 years.
+     * (Previously 3 days, which hid older diary comments.)
+     * User can still narrow with the date-range buttons or expand with Load more.
      */
     ensureDefaultDateRange : function () {
         var now = Math.floor(Date.now() / 1000);
@@ -95,7 +97,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             na.c.s.dateRange.upper = now;
         }
         if (!na.c.s.dateRange.lower) {
-            na.c.s.dateRange.lower = now - (3 * 86400);
+            na.c.s.dateRange.lower = now - (10 * 365 * 86400);
         }
     },
 
@@ -124,6 +126,31 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                 $target.html(data).delay(100);
 
                 na.comments.onload(function () {
+
+                    $(document).off('click.naCommentsJump')
+                    .on('click.naCommentsJump', '#siteToolbarRight .naComments_toolbarSubmenu li[data-comment-id]', async function (e) {
+                        e.preventDefault();
+                        const id = this.getAttribute('data-comment-id');
+                        const find = () => document.querySelector('#siteComments [data-comment-id="' + id + '"]');
+                        let el = find();
+
+                        // the list is paged ("Load more (older)"), so the target may not be in the DOM yet
+                        for (let i = 0; !el && i < 20; i++) {
+                            const more = document.querySelector('#siteComments .naComments_loadMore'); // adjust selector
+                            if (!more) break;
+                            more.click();
+                            await new Promise(r => setTimeout(r, 400));
+                            el = find();
+                        }
+                        if (!el) return;
+
+                        const sc = $(el).closest('.vividScrollpane, .vividDialogContent')[0]; // the element that actually scrolls
+                        const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 20;
+                        sc.scrollTo({ top, behavior: 'smooth' });
+                        $(el).addClass('naComments_flash'); setTimeout(() => $(el).removeClass('naComments_flash'), 1500);
+                    });
+
+
                     na.site.startUIvisuals();
                     na.site.startTooltips();
                     setTimeout(na.comments.scrollToHash, 150);
@@ -310,7 +337,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             event.stopPropagation();
         }
         which = which || 'lower';
-        debugger;
+
 
         // One off-screen input reused for both buttons
         var $inp = $('#naComments_dateRangePicker');
@@ -356,7 +383,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         });
 
         // Open next to the clicked button
-        debugger;
+
         $inp.datepicker('show');
         var $btn = $(event.currentTarget).closest('.vividButton, [id^=btnDateRange]');
         if ($btn.length) {
@@ -451,20 +478,35 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
      * Accepts unix timestamp (seconds) or a parseable date string.
      */
     relativeTimeAgo : function (ts) {
-        if (!ts) return 'unknown';
-        var t = (typeof ts === 'number') ? ts : (Date.parse(ts) / 1000);
-        if (isNaN(t)) return 'unknown';
+        /*
+        if (ts === null || ts === undefined || ts === '') return 'unknown';
+
+        var t;
+        if (ts instanceof Date) {
+            t = ts.getTime() / 1000;
+        } else if (typeof ts === 'number' || (typeof ts === 'string' && /^\s*\d+(\.\d+)?\s*$/.test(ts))) {
+            t = Number(ts);
+            if (t > 1e11) t = t / 1000;          // milliseconds → seconds
+        } else {
+            t = Date.parse(ts) / 1000;           // ISO / RFC date strings
+        }
+        if (!isFinite(t) || t <= 0) return 'unknown';
+
         var now = Math.floor(Date.now() / 1000);
         var diff = Math.max(0, now - t);
-        if (diff < 45) return 'just now';
-        if (diff < 90) return '1 minute ago';
-        if (diff < 3600) return Math.floor(diff / 60) + ' minutes ago';
-        if (diff < 5400) return '1 hour ago';
-        if (diff < 86400) return Math.floor(diff / 3600) + ' hours ago';
-        if (diff < 129600) return '1 day ago';
+        if (diff < 45)      return 'just now';
+        if (diff < 90)      return '1 minute ago';
+        if (diff < 3600)    return Math.floor(diff / 60) + ' minutes ago';
+        if (diff < 5400)    return '1 hour ago';
+        if (diff < 86400)   return Math.floor(diff / 3600) + ' hours ago';
+        if (diff < 129600)  return '1 day ago';
         if (diff < 2592000) return Math.floor(diff / 86400) + ' days ago';
         if (diff < 3888000) return '1 month ago';
         return Math.floor(diff / 2592000) + ' months ago';
+        */
+
+        // better :
+        return na.m.dateTimeHeader (parseInt(ts), 2, true);
     },
 
     /**
@@ -616,7 +658,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                 seen[e.id] = true;
                 subHtml += '<li class="naComments_toolbarSubItem">'
                         +  '<span class="naComments_subPoster">' + na.c.escapeHtml(e.username) + '</span>'
-                        +  '<span class="naComments_subAgo">' + na.c.escapeHtml(e.ago) + '</span>'
+                        +  '<span class="naComments_subAgo">' + e.ago + '</span>'
                         +  '</li>';
             });
             if (!subHtml) {
@@ -647,10 +689,10 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         el._naHideTimer = setTimeout(function () {
             // if the mouse is now over the submenu, keep it open
             var $sub = $li.children('.naComments_toolbarSubmenu').first();
-            if ($sub.is(':hover') || $li.is(':hover')) return;
+            if (($sub[0] && $sub[0].matches(':hover')) || ($li[0] && $li[0].matches(':hover'))) return;
             $sub.css('display', 'none').removeClass('naComments_toolbarSubmenuVisible');
             $li.removeClass('naComments_toolbarItemHover');
-        }, 180);
+        }, 200);
     },
 
 
@@ -1133,7 +1175,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                 na.c.onclick_btnPostComment_afterDataTransfer(data);
             },
             error : function (xhr, ts, errorThrown) {
-                debugger;
+
                 na.site.ajaxFail('na.comments.onclick_btnPostComment : ' + errorThrown);
             }
         };
@@ -1451,7 +1493,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         ).appendTo('body');
 
         $('#naCategoriesDialogClose').on('click', function () {
-            $('#naCategoriesDialog').fadeOut(180, function () { $(this).remove(); });
+            $('#naCategoriesDialog').fadeOut(200, function () { $(this).remove(); });
         });
 
         // Load data
@@ -1800,7 +1842,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             success : function (raw) {
                 try {
                     var json = (typeof raw === 'string') ? JSON.parse(raw) : raw;
-                    debugger;
+
                     if (json.ok) {
                         // refresh dialog so the “[hidden]” marker updates
                         //var dlg = na.c._catDlg;
@@ -1836,9 +1878,8 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
-    },
-
-
+    }
 };
+
 na.c.s = na.c.settings;
 na.c.s.c = na.c.s.current;

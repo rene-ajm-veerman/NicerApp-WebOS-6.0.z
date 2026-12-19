@@ -504,7 +504,7 @@ require('fs').writeFileSync('full_unicode_js.base64', base64);
         return na.m.dateObj_toDateString(dt);
     },
 
-    dateTimeHeader (t, tz) {
+    dateTimeHeader (t, tz, br) {
 	    //return t;
         var now = new Date().getTime();
         var dt = new Date(t);
@@ -521,7 +521,7 @@ require('fs').writeFileSync('full_unicode_js.base64', base64);
 	//return now+' - '+dt.getTime()+' - '+ago;
         agoHTML = na.m.secondsToTimeString(ago)+' ago',
         originalDatetime = na.m.dateObj_toDateString (dt),
-        html = '<span class="naDateTimeHeader">'+originalDatetime+' - '+agoHTML+'</span>';
+        html = '<span class="naDateTimeHeader" style="text-align:center">'+originalDatetime+(br?'<br/>':' - ')+agoHTML+'</span>';
         return html;
     },
 

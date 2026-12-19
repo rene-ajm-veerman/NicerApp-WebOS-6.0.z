@@ -791,7 +791,7 @@ class class_naComments {
                 $dateTo = time();
             }
             if ($dateFrom === null) {
-                $dateFrom = $dateTo - (3 * 86400);
+                $dateFrom = $dateTo - (10 * 365 * 86400); // 10 years default (was 3 days)
             }
 
             $selector = [
@@ -886,7 +886,7 @@ class class_naComments {
             '<link type="text/css" rel="StyleSheet" href="' . $cssUrl . '">'
             . $this->formatHeader($rootItemJSON)
             . $loadMoreTop
-            . '<div class="vividDialogContent vividScrollpane naComment_results_scroll" style="overflow:auto;max-height:calc(100% - 140px);">'
+            . '<div class="vividDialogContent vividScrollpane naComment_results_scroll" style="overflow:auto;max-height:calc(100% - 184px);">'
             .   '<div class="naComment_results">'
             .     $this->formatResults($results, $post)
             .   '</div>'

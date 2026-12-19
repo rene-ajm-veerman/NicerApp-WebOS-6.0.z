@@ -74,39 +74,9 @@
             "jsCodeFunction:::na.d3c.areDivsVisible('visible::#siteToolbarLeft,#siteToolbarRight,,invisible::#siteComments,#siteToolbarThemeEditor');" : "jsCodeParam_conditionsMet:::na.d3c.dv_tl_tr",
             "jsCodeFunction:::na.d3c.areDivsVisible('visible::#siteToolbarRight,,invisible::#siteComments,#siteToolbarLeft,#siteToolbarThemeEditor');" : "jsCodeParam_conditionsMet:::na.d3c.dv_tr",
             "jsCodeFunction:::na.d3c.areDivsVisible('visible::#siteToolbarThemeEditor,,invisible::#siteComments,#siteToolbarLeft,#siteToolbarRight');" : "jsCodeParam_conditionsMet:::na.d3c.dv_tte",
-            "jsCodeFunction:::na.d3c.areDivsVisible('visible::#siteToolbarThemeEditor,#siteComments,,invisible::#siteToolbarRight,#siteToolbarLeft');" : "jsCodeParam_conditionsMet:::na.d3c.dv_tte_sc",
+            "jsCodeFunction:::na.d3c.areDivsVisible('visible::#siteComments,#siteToolbarRight,,invisible::#siteToolbarThemeEditor,#siteToolbarLeft');" : "jsCodeParam_conditionsMet:::na.d3c.dv_sc_tr",
             "jsCodeFunction:::na.d3c.areDivsVisible('visible::#siteToolbarThemeEditor,#siteToolbarRight,,invisible::#siteComments,#siteToolbarLeft');" : "jsCodeParam_conditionsMet:::na.d3c.dv_tte_tr",
             "jsCodeFunction:::na.d3c.areDivsVisible('visible::#siteToolbarLeft,#siteToolbarThemeEditor,,invisible::#siteComments,#siteToolbarRight');" : "jsCodeParam_conditionsMet:::na.d3c.dv_tl_tte"
-        },  {
-            "_comment": "Add this object into the jsCodeParamsFor:::na.desktop.parseOptions array in index.desktopDefinition.default.json",
-            "jsCodeParam:::conditions" : [
-                { "jsVar" : "na.d.s.visibleDivs", "jsVarIncludes" : "#siteComments" }
-            ],
-            "jsCodeParam:::conditionsMet" : {
-                "#siteToolbarRight" : {
-                "mode" : 1,
-                "snapTo" : [
-                    {"element" : "body", "edge" : "top"},
-                    {"element" : "body", "edge" : "right"}
-                ],
-                "growTo" : "maxY",
-                "growToLimits" : [
-                    { "element" : "#siteTaskbar", "edge" : "top" }
-                ]
-                },
-                "#siteComments" : {
-                "mode" : 1,
-                "snapTo" : [
-                    {"element" : "body", "edge" : "top"},
-                    {"element" : "#siteToolbarRight", "edge" : "left"}
-                ],
-                "growTo" : "maxY",
-                "growToLimits" : [
-                    { "element" : "#siteTaskbar", "edge" : "top" }
-                ]
-                }
-            },
-            "jsCodeParam:::conditionsFailed" : {}
         }
     ]
 }
