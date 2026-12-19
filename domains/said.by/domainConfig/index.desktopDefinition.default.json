@@ -5,7 +5,6 @@
         "/domainConfig/index.desktopDefinition.code.js" : "codeObject::na.defaultDesktopDefinitionCode::aka::na.d3c"
     },
     "jsCodeParamsFor:::na.desktop.parseOptions" : [
-
         {
             "jsCodeParam:::conditions" : [ { "jsVar" : "na.d.s.visibleDivs", "jsVarIncludes" : "#siteToolbarTop" } ],
             "jsCodeParam:::conditionsMet" : {

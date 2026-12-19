@@ -1,5 +1,6 @@
 na.d.s.visibleDivs.push ('#siteToolbarRight');
 na.d.s.visibleDivs.push ('#siteComments');
+na.d.s.visibleDivs.push ('#siteContent');
 
 na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] = na.comments = na.c = {
     //settings : { current : { mediaFolderView : 'view' } },
@@ -128,23 +129,26 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                 na.comments.onload(function () {
 
                     $(document).off('click.naCommentsJump')
-                    .on('click.naCommentsJump', '#siteToolbarRight .naComments_toolbarSubmenu li[data-comment-id]', async function (e) {
-                        e.preventDefault();
+                    .on('click.naCommentsJump', '.naComments_toolbarSubItem[data-comment-id]', async function (e) {
+                        e.preventDefault(); e.stopPropagation();
                         const id = this.getAttribute('data-comment-id');
-                        const find = () => document.querySelector('#siteComments [data-comment-id="' + id + '"]');
-                        let el = find();
+                        if (!id) return;
 
-                        // the list is paged ("Load more (older)"), so the target may not be in the DOM yet
-                        for (let i = 0; !el && i < 20; i++) {
-                            const more = document.querySelector('#siteComments .naComments_loadMore'); // adjust selector
+                        const find = () => [...document.querySelectorAll('#siteComments .naComment_entry')]
+                        .find(en => (en.querySelector('.naComment_id')?.textContent || '').trim() === id);
+
+                        let el = find();
+                        for (let i = 0; !el && i < 20; i++) {          // comments are paged: load older ones until found
+                            const more = [...document.querySelectorAll('#siteComments *')]
+                            .find(x => x.children.length === 0 && /Load more \(older\)/.test(x.textContent));
                             if (!more) break;
                             more.click();
-                            await new Promise(r => setTimeout(r, 400));
+                            await new Promise(r => setTimeout(r, 500));
                             el = find();
                         }
                         if (!el) return;
 
-                        const sc = $(el).closest('.vividScrollpane, .vividDialogContent')[0]; // the element that actually scrolls
+                        const sc  = el.closest('.vividScrollpane, .vividDialogContent');
                         const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 20;
                         sc.scrollTo({ top, behavior: 'smooth' });
                         $(el).addClass('naComments_flash'); setTimeout(() => $(el).removeClass('naComments_flash'), 1500);
@@ -656,7 +660,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             info.entries.forEach(function (e) {
                 if (seen[e.id]) return;
                 seen[e.id] = true;
-                subHtml += '<li class="naComments_toolbarSubItem">'
+                subHtml += '<li class="naComments_toolbarSubItem" data-comment-id="' + na.c.escapeHtml(e.id || '') + '">'
                         +  '<span class="naComments_subPoster">' + na.c.escapeHtml(e.username) + '</span>'
                         +  '<span class="naComments_subAgo">' + e.ago + '</span>'
                         +  '</li>';

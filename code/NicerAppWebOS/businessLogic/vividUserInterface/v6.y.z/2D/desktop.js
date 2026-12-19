@@ -318,6 +318,7 @@ na.desktop = na.d = {
                 for (var i=0; i<section.order.length; i++) {
                     var divID = section.order[i];
 
+                    if (sectionIdx=='11' && divID=='#siteContent') debugger;
                     //if (divID=='#siteComments') debugger;
 
 
@@ -360,11 +361,16 @@ na.desktop = na.d = {
                                 break;
                             case 'left':
                                 if (sn.element==='body') divs[divID].left = na.d.g.margin;
-                                else if (divs[sn.element]) divs[divID].left = divs[sn.element].left + $(sn.element).width() + na.d.g.margin;
-                                else divs[divID].left = na.d.g.margin;
+                                else if (divs[sn.element]) {
+                                    if (divs[sn.element].left > divs[divID].left) {
+                                        divs[divID].left = divs[sn.element].left + $(sn.element).width() + na.d.g.margin;
+                                    } else {
+                                        debugger;
+                                        divs[divID].width -= divs[sn.element].left - na.d.g.margin;
+                                    }
+                                } else divs[divID].left = na.d.g.margin;
                                 break;
                             case 'right':
-                                if (divID=='#siteComments') debugger;
                                 if (sn.element=='body') {
                                     divs[divID].left = $(window).width() - $(divID).width() - na.d.g.margin+ offsetX;
                                 } else {

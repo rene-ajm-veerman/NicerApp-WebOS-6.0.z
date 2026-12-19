@@ -797,17 +797,6 @@ na.defaultDesktopDefinitionCode = na.d3c = {
     dv_sc_tr : function () {
         var
         r_sc_tr_1 = {
-            "#siteComments" : {
-                "mode" : 1,
-                "snapTo" : [
-                    {"element" : "body","edge" : "top" },
-                    {"element" : "body","edge" : "left" }
-                ],
-                "growTo" : "maxY",
-                "growToLimits" : [
-                    { "element" : "#siteTaskbar", "edge" : "top" },
-                ]
-            },
             "#siteToolbarRight" : {
                 "mode" : 1,
                 "snapTo" : [
@@ -818,11 +807,36 @@ na.defaultDesktopDefinitionCode = na.d3c = {
                 "growToLimits" : [
                     { "element" : "#siteTaskbar", "edge" : "top" },
                 ]
+            },
+            "#siteComments" : {
+                "mode" : 1,
+                "snapTo" : [
+                    {"element" : "body","edge" : "top" },
+                    {"element" : "#siteToolbarRight","edge" : "rightNegative" }
+                ],
+                "growTo" : "maxY",
+                "growToLimits" : [
+                    { "element" : "#siteTaskbar", "edge" : "top" },
+                ]
+            },
+            "#siteContent" : {
+                "mode" : 1,
+                "snapTo" : [
+                    {"element" : "body","edge" : "top" },
+                    {"element" : "body","edge" : "left" }
+                ],
+                "growTo" : "max",
+                "growToLimits" : [
+                    { "element" : "#siteComments", "edge" : "left" },
+
+                    { "element" : "#siteTaskbar", "edge" : "top" }
+                ]
             }
         };
         var r = {};
 
         r = $.extend(r, r_sc_tr_1);
+        debugger;
 
         return r;
     }
