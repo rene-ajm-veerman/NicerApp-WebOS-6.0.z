@@ -81,7 +81,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 
     onreload : async function () {
         var
-        url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-3.0.0/ajax_getNewComments.php',
+        url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_getNewComments.php',
         fncn = 'na.comments.onreload()',
         data = {
             url : document.location.href.replace(document.location.search,'').replace(/\\\//g, '/')+document.location.search,
@@ -358,7 +358,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
     },
 
     reloadWithDateRange : function () {
-        var url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-3.0.0/ajax_getNewComments.php',
+        var url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_getNewComments.php',
         data = {
             url     : document.location.href.replace(document.location.search,'').replace(/\\\//g, '/') + document.location.search,
             openIDs : (typeof na.c.openIDs === 'function') ? na.c.openIDs() : '[]'
@@ -407,7 +407,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 
 
     loadHistory: function(commentId) {
-        const url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-3.0.0/ajax_getHistory.php';
+        const url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_getHistory.php';
 
         $.ajax({
             type: 'POST',
@@ -545,7 +545,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
     },
 
     exportHistory: function(commentId, format = 'json') {
-        const url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-3.0.0/ajax_exportHistory.php'
+        const url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_exportHistory.php'
         + '?id=' + encodeURIComponent(commentId)
         + '&format=' + encodeURIComponent(format);
 
@@ -696,7 +696,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
     onclick_btnPostComment : function (event) {
         var
         lpid = $('#siteCommentsEditor')[0].latestParentID,
-        url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-3.0.0/ajax_addComment.php',
+        url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_addComment.php',
         c = tinymce.get('tinymce3').getContent(),
         dt = new Date(),
         tz = dt.getTimezoneOffset(),
@@ -790,7 +790,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         var $btn = $(event.currentTarget);
         $btn.css('opacity', 0.4).prop('disabled', true);
 
-        var url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-3.0.0/ajax_toggleHiddenComment.php';
+        var url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_toggleHiddenComment.php';
 
         $.ajax({
             type : 'POST',
@@ -832,7 +832,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 
     onclick_btnHideUnhideComment : function (event) {
         var
-        url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-3.0.0/ajax_hideUnhideComment.php',
+        url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_hideUnhideComment.php',
         editorEl = $('#siteCommentsEditor')[0],
         isEdit = true,
         el = $(event.target).parents('.naComment_entry')[0],
@@ -888,7 +888,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             event.stopPropagation();
         }
 
-        var url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-3.0.0/ajax_getCommentsSince.php',
+        var url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_getCommentsSince.php',
         data = {
             markSeen : 1,   // advances the per-user cutoff after the fetch
             limit    : 200
@@ -933,8 +933,8 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         var editorEl = $('#siteCommentsEditor')[0];
         var isEdit   = !!editorEl.editID;
         var url      = isEdit
-        ? '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-3.0.0/ajax_editComment.php'
-        : '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-3.0.0/ajax_addComment.php';
+        ? '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_editComment.php'
+        : '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_addComment.php';
 
         var c = tinymce.get('tinymce3').getContent();
         var dt = new Date();
@@ -1029,7 +1029,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 
     onclick_btnRemoveComment : function (event) {
         var
-        url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-3.0.0/ajax_removeComment.php',
+        url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_removeComment.php',
         el = $(event.target).parents('.naComment_entry')[0],
         id = $('.naComment_id',el).html(),
         data = {
