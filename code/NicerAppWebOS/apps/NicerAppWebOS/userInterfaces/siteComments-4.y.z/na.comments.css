@@ -43,7 +43,7 @@
 }
 
 .naComment_subComments, .naComment_msgHTML p {
-    margin-left : 100px !important;
+    margin-left : 80px !important;
 }
 
 .naComment_msgHTML ol {
@@ -294,4 +294,41 @@
     max-width: 160px;
     object-fit: cover;
     border-radius: 8px;
+}
+
+/* ── siteComments-4.1.z additions ─────────────────────────────────────────── */
+.naComments_loadMore {
+    clear: both;
+}
+.naComments_loadMoreLink:hover {
+    background: rgba(60,150,220,0.65) !important;
+    border-color: rgba(160,210,255,0.9) !important;
+}
+.naComment_results_scroll {
+    /* the vividScrollpane that holds the comments */
+    box-sizing: border-box;
+}
+.naComment_header_div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+.naComment_header_div .naComments_header {
+    margin: 0;
+    flex: 1 1 auto;
+}
+.naComments_toolbarPanel h3 {
+    color: #a0d0ff;
+    border-bottom: 1px solid rgba(120,180,255,0.35);
+    padding-bottom: 4px;
+}
+.naComments_catList a,
+.naComments_hashList a {
+    text-decoration: none;
+}
+.naComments_catList a:hover,
+.naComments_hashList a:hover {
+    text-decoration: underline;
 }

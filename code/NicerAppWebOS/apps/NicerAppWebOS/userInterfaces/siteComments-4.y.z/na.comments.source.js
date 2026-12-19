@@ -3,7 +3,8 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
     about : {
         author : 'Rene AJM Veerman and Grok.com',
         copyright : '(C) 2026 by Rene AJM Veerman and grok.com',
-        license : 'MIT'
+        license : 'MIT',
+        version : '4.1.z'
     },
     settings : {
         initialized : false,
@@ -22,13 +23,15 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         },
         current : {},
         dateRange : {
-            lower : null,   // unix seconds (start of day)
-            upper : null    // unix seconds (end of day)
+            lower : null,   // unix seconds  (= loadBeginDatetime)
+            upper : null    // unix seconds  (= loadEndDatetime)
         },
+        loadMoreStepDays : 3,   // how many days to expand on each "Load more"
 		loadedIn : {
 			'#siteComments' : {
 				onload : function (settings) {
                     if (!na.c.s.initialized) {
+                        na.c.ensureDefaultDateRange();
                         na.c.onload (settings);
                         $(window).resize(function() {
                             $('#siteCommentsEditor').animate({
@@ -79,25 +82,50 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         return JSON.stringify(openIDs);
     },
 
+    /**
+     * Ensure loadBeginDatetime / loadEndDatetime have sensible defaults:
+     * loadEndDatetime = now, loadBeginDatetime = now - 3 days.
+     */
+    ensureDefaultDateRange : function () {
+        var now = Math.floor(Date.now() / 1000);
+        if (!na.c.s.dateRange.upper) {
+            na.c.s.dateRange.upper = now;
+        }
+        if (!na.c.s.dateRange.lower) {
+            na.c.s.dateRange.lower = now - (3 * 86400);
+        }
+    },
+
     onreload : async function () {
+        na.c.ensureDefaultDateRange();
         var
-        url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_getNewComments.php',
+        url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.1.z/ajax_getNewComments.php',
         fncn = 'na.comments.onreload()',
         data = {
             url : document.location.href.replace(document.location.search,'').replace(/\\\//g, '/')+document.location.search,
-            openIDs : na.c.openIDs()
+            openIDs : na.c.openIDs(),
+            loadBeginDatetime : na.c.s.dateRange.lower,
+            loadEndDatetime   : na.c.s.dateRange.upper,
+            // keep legacy names for safety
+            dateFrom : na.c.s.dateRange.lower,
+            dateTo   : na.c.s.dateRange.upper
         },
         ac = {
             type : 'POST',
             url : url,
             data : data,
             success : function (data, ts, xhr) {
-                $('#siteComments .vividDialogContent').html(data).delay(100);
+                // Prefer the new scrollpane if present, otherwise fall back
+                var $target = $('#siteComments .vividDialogContent.vividScrollpane, #siteComments .naComment_results_scroll, #siteComments .vividDialogContent').first();
+                if (!$target.length) $target = $('#siteComments');
+                $target.html(data).delay(100);
 
                 na.comments.onload(function () {
                     na.site.startUIvisuals();
                     na.site.startTooltips();
                     setTimeout(na.comments.scrollToHash, 150);
+                    na.c.updateDateRangeButtonLabels();
+                    na.c.populateToolbarRightFromDom();
                 });
             },
             error : function (xhr, ts, errorThrown) {
@@ -163,9 +191,9 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                 //if (currentLevel === 0) $(el).css({display:'block'}); else $(el).css({display:'none'});
 
                 // Apply visual indentation (adjust pixel value to taste)
-                const marginLeft = currentLevel * 48;   // e.g. 24px per level
+                const marginLeft = currentLevel * 123;   // e.g. 24px per level
                 $(el).css('margin-left', marginLeft + 'px');
-                $(el).css('margin-right', marginLeft + 'px');
+                //$(el).css('margin-right', marginLeft + 'px');
                 na.comments.settings.themes.default.marginLeft = (20+marginLeft);
                 $('.naComment_subComments', el).css(na.comments.settings.themes.default);
 
@@ -358,36 +386,121 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
     },
 
     reloadWithDateRange : function () {
-        var url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_getNewComments.php',
+        na.c.ensureDefaultDateRange();
+        var url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.1.z/ajax_getNewComments.php',
         data = {
             url     : document.location.href.replace(document.location.search,'').replace(/\\\//g, '/') + document.location.search,
-            openIDs : (typeof na.c.openIDs === 'function') ? na.c.openIDs() : '[]'
+            openIDs : (typeof na.c.openIDs === 'function') ? na.c.openIDs() : '[]',
+            loadBeginDatetime : na.c.s.dateRange.lower,
+            loadEndDatetime   : na.c.s.dateRange.upper,
+            dateFrom : na.c.s.dateRange.lower,
+            dateTo   : na.c.s.dateRange.upper
         };
-
-        if (na.c.s.dateRange.lower) data.dateFrom = na.c.s.dateRange.lower;
-        if (na.c.s.dateRange.upper) data.dateTo   = na.c.s.dateRange.upper;
 
         $.ajax({
             type : 'POST',
             url  : url,
             data : data,
             success : function (html) {
-                var $pane = $('#siteComments .vividDialogContent.vividScrollpane');
+                var $pane = $('#siteComments .vividDialogContent.vividScrollpane, #siteComments .naComment_results_scroll, #siteComments .vividDialogContent').first();
                 if (!$pane.length) $pane = $('#siteComments');
                 $pane.fadeOut('fast', function () {
-                    $pane.html(html).delay(100)
+                    $pane.html(html).delay(100);
                     na.site.startUIvisuals();
                     $pane.fadeIn('fast');
                 });
                 if (typeof na.c.onload === 'function') {
-                    na.c.onload({ callback : function () {} });
+                    na.c.onload({ callback : function () {
+                        na.c.updateDateRangeButtonLabels();
+                        na.c.populateToolbarRightFromDom();
+                    } });
+                } else {
+                    na.c.updateDateRangeButtonLabels();
+                    na.c.populateToolbarRightFromDom();
                 }
-                na.c.updateDateRangeButtonLabels();
             },
             error : function (xhr, ts, err) {
                 na.site.ajaxFail('na.comments.reloadWithDateRange : ' + err);
             }
         });
+    },
+
+    /**
+     * Expand the current date window and reload.
+     * direction = 'older' | 'newer'
+     */
+    loadMore : function (direction) {
+        na.c.ensureDefaultDateRange();
+        var step = (na.c.s.loadMoreStepDays || 3) * 86400;
+        if (direction === 'older') {
+            na.c.s.dateRange.lower -= step;
+        } else {
+            na.c.s.dateRange.upper += step;
+            var now = Math.floor(Date.now() / 1000);
+            if (na.c.s.dateRange.upper > now) na.c.s.dateRange.upper = now;
+        }
+        na.c.updateDateRangeButtonLabels();
+        na.c.reloadWithDateRange();
+    },
+
+    /**
+     * Very light-weight population of #siteToolbarRight with categories & hashtags
+     * found in the currently rendered comments.  Can be replaced later by a
+     * proper AJAX call to ajax_listCategories.php + hashtag index.
+     */
+    populateToolbarRightFromDom : function () {
+        var $tb = $('#siteToolbarRight .vividDialogContent, #siteToolbarRight');
+        if (!$tb.length) return;
+
+        var cats = {}, hashes = {};
+        $('.naComment_entry').each(function () {
+            // categories stored as data-attribute or in a hidden span if present
+            var catStr = $(this).attr('data-categories') || $('.naComment_categories', this).text() || '';
+            catStr.split(/[\s,]+/).forEach(function (c) {
+                c = c.trim();
+                if (c) cats[c] = (cats[c] || 0) + 1;
+            });
+            // hashtags from the rendered HTML
+            var html = $('.naComment_msgHTML', this).html() || '';
+            var m = html.match(/#([\w\-]+)/g) || [];
+            m.forEach(function (h) {
+                h = h.replace(/^#/, '');
+                if (h) hashes[h] = (hashes[h] || 0) + 1;
+            });
+        });
+
+        var html = '<div class="naComments_toolbarPanel" style="padding:10px;color:#eee;">';
+        html += '<h3 style="margin:0 0 8px 0;font-size:1.1em;">Categories</h3><ul class="naComments_catList" style="list-style:none;padding:0;margin:0 0 16px 0;">';
+        var catKeys = Object.keys(cats).sort();
+        if (catKeys.length === 0) {
+            html += '<li style="opacity:0.6;font-size:0.9em;">(none in current window)</li>';
+        } else {
+            catKeys.forEach(function (c) {
+                html += '<li style="margin:4px 0;"><a href="#" style="color:#7bed9f;" onclick="return false;">' +
+                        $('<div>').text(c).html() + '</a> <span style="opacity:0.6;font-size:0.85em;">(' + cats[c] + ')</span></li>';
+            });
+        }
+        html += '</ul>';
+
+        html += '<h3 style="margin:0 0 8px 0;font-size:1.1em;">Hashtags</h3><ul class="naComments_hashList" style="list-style:none;padding:0;margin:0;">';
+        var hashKeys = Object.keys(hashes).sort();
+        if (hashKeys.length === 0) {
+            html += '<li style="opacity:0.6;font-size:0.9em;">(none in current window)</li>';
+        } else {
+            hashKeys.forEach(function (h) {
+                html += '<li style="margin:4px 0;"><a href="#" style="color:#74b9ff;" onclick="return false;">#' +
+                        $('<div>').text(h).html() + '</a> <span style="opacity:0.6;font-size:0.85em;">(' + hashes[h] + ')</span></li>';
+            });
+        }
+        html += '</ul></div>';
+
+        // Only replace the content area if it looks empty or already belongs to us
+        var $content = $('#siteToolbarRight .vividDialogContent').first();
+        if ($content.length) {
+            $content.html(html);
+        } else {
+            $tb.html(html);
+        }
     },
 
 
