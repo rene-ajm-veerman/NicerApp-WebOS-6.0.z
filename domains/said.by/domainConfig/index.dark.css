@@ -1698,3 +1698,7 @@ left : -400px;
   flex: 0 0 auto;                  /* don't let max-height squash the items; the ul scrolls instead */
   /* white-space: nowrap;  <- optional: forces each li onto one line */
 }
+
+.naComments_toolbarPanel .vividScrollpane {
+  height : calc(50% - 50px);
+}

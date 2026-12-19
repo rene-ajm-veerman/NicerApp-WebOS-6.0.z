@@ -338,6 +338,7 @@
     padding: 10px;
     color: #eee;
     overflow: hidden;
+    height:calc(100% - 25px);
 }
 .naComments_toolbarHeading {
     margin: 0 0 8px 0;
@@ -444,8 +445,6 @@
 #naComments_hashMenu {
 position: relative !important;
 top: auto !important;
-height: auto !important;
-max-height: 40vh;      /* tweak: each list scrolls instead of overflowing */
 overflow-y: auto;
 flex: 0 1 auto;
 }
