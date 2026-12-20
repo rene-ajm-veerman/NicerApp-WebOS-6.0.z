@@ -630,7 +630,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     new naVividMenu('naComments_hashMenu');
                 }
             }
-        } catch (e) { /* ignore */ }
+        } catch (e) { debugger; }
     },
 
     /**
