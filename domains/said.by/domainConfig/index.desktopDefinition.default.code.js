@@ -834,9 +834,7 @@ na.defaultDesktopDefinitionCode = na.d3c = {
             }
         };
         var r = {};
-
         r = $.extend(r, r_sc_tr_1);
-        debugger;
 
         return r;
     }

@@ -870,17 +870,18 @@ class class_naComments {
             // - "Load more" (centered) above and below the scrollpane
             // - Comments live inside a .vividScrollpane
             $cssUrl = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.1.z/na.comments.css?v=2026-12-19--4.1';
-            $loadMoreTop = '<div class="naComments_loadMore naComments_loadMore_top" style="text-align:center;margin:10px 0;clear:both;">'
-                . '<a href="#" class="naComments_loadMoreLink" onclick="na.c.loadMore(\'older\'); return false;" '
-                . 'style="display:inline-block;padding:6px 18px;background:rgba(40,120,180,0.45);border:1px solid rgba(120,180,255,0.6);'
-                . 'border-radius:8px;color:#e8f0ff;text-decoration:none;font-weight:600;text-shadow:1px 1px 2px rgba(0,0,0,0.7);">'
-                . '↑ Load more (older)</a></div>';
 
-            $loadMoreBottom = '<div class="naComments_loadMore naComments_loadMore_bottom" style="text-align:center;margin:10px 0;clear:both;">'
+            $loadMoreTop = '<div class="naComments_loadMore naComments_loadMore_top" style="text-align:center;margin:10px 0;clear:both;">'
                 . '<a href="#" class="naComments_loadMoreLink" onclick="na.c.loadMore(\'newer\'); return false;" '
                 . 'style="display:inline-block;padding:6px 18px;background:rgba(40,120,180,0.45);border:1px solid rgba(120,180,255,0.6);'
                 . 'border-radius:8px;color:#e8f0ff;text-decoration:none;font-weight:600;text-shadow:1px 1px 2px rgba(0,0,0,0.7);">'
-                . '↓ Load more (newer)</a></div>';
+                . '↑ Load more (newer)</a></div>';
+
+            $loadMoreBottom = '<div class="naComments_loadMore naComments_loadMore_bottom" style="text-align:center;margin:10px 0;clear:both;">'
+            . '<a href="#" class="naComments_loadMoreLink" onclick="na.c.loadMore(\'older\'); return false;" '
+            . 'style="display:inline-block;padding:6px 18px;background:rgba(40,120,180,0.45);border:1px solid rgba(120,180,255,0.6);'
+            . 'border-radius:8px;color:#e8f0ff;text-decoration:none;font-weight:600;text-shadow:1px 1px 2px rgba(0,0,0,0.7);">'
+            . '↓ Load more (older)</a></div>';
 
             return
             '<link type="text/css" rel="StyleSheet" href="' . $cssUrl . '">'

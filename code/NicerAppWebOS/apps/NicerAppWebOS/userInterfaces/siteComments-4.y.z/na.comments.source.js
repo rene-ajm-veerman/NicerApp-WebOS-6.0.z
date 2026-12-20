@@ -362,6 +362,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             $inp.val('');
         }
 
+
         $inp.datepicker({
             dateFormat  : 'yy-mm-dd',
             changeMonth : true,
@@ -391,7 +392,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         $inp.datepicker('show');
         var $btn = $(event.currentTarget).closest('.vividButton, [id^=btnDateRange]');
         if ($btn.length) {
-            var off = $btn.offset();
+            debugger;var off = $btn.offset();
             $('#ui-datepicker-div').css({
                 top  : off.top + $btn.outerHeight() + 6,
                                         left : Math.max(8, off.left - 40)
@@ -680,7 +681,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             left     : $li.offset().left + 25,
             top      : $li.offset().top + 100,
         }).addClass('naComments_toolbarSubmenuVisible').fadeIn('normal').delay(100);
-        debugger;
 
         $li.addClass('naComments_toolbarItemHover');
     },

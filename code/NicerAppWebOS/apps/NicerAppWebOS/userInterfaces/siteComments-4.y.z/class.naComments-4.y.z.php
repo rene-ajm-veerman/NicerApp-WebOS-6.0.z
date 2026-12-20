@@ -848,12 +848,28 @@ class class_naComments {
         //    'verbose' => false
         //]);
 
+        $loadMoreTop = '<div class="naComments_loadMore naComments_loadMore_top" style="text-align:center;margin:10px 0;clear:both;">'
+        . '<a href="#" class="naComments_loadMoreLink" onclick="na.c.loadMore(\'newer\'); return false;" '
+        . 'style="display:inline-block;padding:6px 18px;background:rgba(40,120,180,0.45);border:1px solid rgba(120,180,255,0.6);'
+        . 'border-radius:8px;color:#e8f0ff;text-decoration:none;font-weight:600;text-shadow:1px 1px 2px rgba(0,0,0,0.7);">'
+        . '↑ Load more (newer)</a></div>';
+
+        $loadMoreBottom = '<div class="naComments_loadMore naComments_loadMore_bottom" style="text-align:center;margin:10px 0;clear:both;">'
+        . '<a href="#" class="naComments_loadMoreLink" onclick="na.c.loadMore(\'older\'); return false;" '
+        . 'style="display:inline-block;padding:6px 18px;background:rgba(40,120,180,0.45);border:1px solid rgba(120,180,255,0.6);'
+        . 'border-radius:8px;color:#e8f0ff;text-decoration:none;font-weight:600;text-shadow:1px 1px 2px rgba(0,0,0,0.7);">'
+        . '↓ Load more (older)</a></div>';
+
         return
-        '<link type="text/css" rel="StyleSheet" href="/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/na.comments.css?v=2026-12-19--11-12CET">'
+        '<link type="text/css" rel="StyleSheet" href="' . $cssUrl . '">'
         . $this->formatHeader($rootItemJSON)
-        . '<div class="naComment_results">'
-        . $this->formatResults($results, $post)
+        . $loadMoreTop
+        . '<div class="vividDialogContent vividScrollpane naComment_results_scroll" style="overflow:auto;max-height:calc(100% - 184px);">'
+        .   '<div class="naComment_results">'
+        .     $this->formatResults($results, $post)
+        .   '</div>'
         . '</div>'
+        . $loadMoreBottom
         . $this->formatFooter();
     }
 
