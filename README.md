@@ -373,6 +373,20 @@ And, of course, to initialize the database **completely**, by going to
 
 https://MYDOMAIN_TLD/install
 
+
+# Setting up the automated background processes for NicerApp
+enter on the commandline :
+> crontab -e
+
+next, add this to that file :
+````
+*/5 * * * * cd /var/www/NicerAppWebOS-v6.y.z/domains/nicer.app/NicerAppWebOS/scripts.maintenance && source /var/www/NicerAppWebOS-v6.y.z/domains/nicer.app/NicerAppWebOS/scripts.install/install.cron.d/nicerapp__init_globals.sh && php "/var/www/NicerAppWebOS-v6.y.z/domains/nicer.app/NicerAppWebOS/apps/NicerAppWebOS/applications/2D/news/crontabEntry_manageDatabase.php" >> /var/log/apache2/nicer.app/newsFetch.log 2>&1
+*/3 * * * * NA_DOMAIN=said.by /usr/bin/php /var/www/NicerAppWebOS-v6.y.z/domains/said.by/NicerAppWebOS/scripts.maintenance/processScreenshotQueue.php >> /var/log/apache2/said.by/screenshot-queue.log 2>&1
+*/15 * * * * cd /var/www/NicerAppWebOS-v6.y.z/domains/said.by/NicerAppWebOS/scripts.maintenance && /usr/bin/php dump_by_prefix.php --prefix="said_by___" --out="../../backups/dbContents" --type=couchdb --page-size=2000 --compress=1 --retain-days=2
+0 10 * * * php /var/www/NicerAppWebOS-v6.y.z/domains/nicer.app/NicerAppWebOS/scripts.maintenance/integrityCheck-2.0.0.php
+````
+
+
 # Modifying the HTML for a nicerapp site
 This is done by modifying .../domains/MYDOMAIN_TLD/domainConfig/index.template.php
 and .../domains/MYDOMAIN_TLD/domainConfig//desktop.source.js

@@ -726,6 +726,8 @@ class class_naComments {
 
 
         // DISABLED FOR NOW, done from crontab -e (linux task scheduler) instead.
+        // see also README.md in the rooot of this repository.
+
                 // $screenshots->processQueue([
                 //     'maxJobs'      => 4,           // process max 2 jobs in this request
                 //     'sleepSeconds' => 0,
