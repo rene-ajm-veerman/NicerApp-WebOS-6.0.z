@@ -392,10 +392,10 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         $inp.datepicker('show');
         var $btn = $(event.currentTarget).closest('.vividButton, [id^=btnDateRange]');
         if ($btn.length) {
-            debugger;var off = $btn.offset();
+            var off = $btn.offset();
             $('#ui-datepicker-div').css({
-                top  : off.top + $btn.outerHeight() + 6,
-                                        left : Math.max(8, off.left - 40)
+                left : Math.max(8, off.left - 40),
+                top  : off.top + $btn.outerHeight() + 6
             });
         }
     },

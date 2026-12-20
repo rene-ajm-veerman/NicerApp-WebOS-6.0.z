@@ -183,10 +183,10 @@ class naVividMenu {
 
           // --- vertical: align to top of parent, clamp into viewport ---
           let top = liRect.top;
-          if (top + subH > vh - 140) {
-            top = vh - subH - 140;
+          if (top + subH > vh - 170) {
+            top = vh - subH - 170;
           }
-          top = Math.max(140, top);
+          top = Math.max(170, top);
 
           Object.assign(submenu.style, {
             opacity: '1',
