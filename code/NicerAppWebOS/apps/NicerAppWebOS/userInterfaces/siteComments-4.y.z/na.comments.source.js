@@ -276,7 +276,8 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         if (!hash || hash.length < 2) {
             $('#siteComments .vividDialogContent').scrollTo('max', {
                 duration: 800,
-                easing: 'swing'   // or any jQuery easing
+                easing: 'swing',   // or any jQuery easing
+                offset   : { top : -30, left : -100 },
             });
             return;
         };

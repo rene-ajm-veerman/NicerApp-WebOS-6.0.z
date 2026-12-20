@@ -721,12 +721,22 @@ class class_naComments {
         // -------------------------------------------------
         // Keep this number low so the page stays fast
 
-                $screenshots->processQueue([
-                    'maxJobs'      => 4,           // process max 2 jobs in this request
-                    'sleepSeconds' => 0,
-                    'verbose'      => false,
-                    'releaseStale' => true
-                ]);
+
+
+
+
+        // DISABLED FOR NOW, done from crontab -e (linux task scheduler) instead.
+                // $screenshots->processQueue([
+                //     'maxJobs'      => 4,           // process max 2 jobs in this request
+                //     'sleepSeconds' => 0,
+                //     'verbose'      => false,
+                //     'releaseStale' => true
+                // ]);
+                //
+
+
+
+
 
 
         // -------------------------------------------------
