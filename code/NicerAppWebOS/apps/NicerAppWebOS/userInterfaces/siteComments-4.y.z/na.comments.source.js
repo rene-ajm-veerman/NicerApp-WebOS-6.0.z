@@ -273,7 +273,13 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
      */
     scrollToHash : function () {
         var hash = window.location.hash;
-        if (!hash || hash.length < 2) return;
+        if (!hash || hash.length < 2) {
+            $('#siteComments .vividDialogContent').scrollTo('max', {
+                duration: 800,
+                easing: 'swing'   // or any jQuery easing
+            });
+            return;
+        };
 
         // Accept both #naComment_XXXX and #XXXX
         var id = hash.replace(/^#/, '');
