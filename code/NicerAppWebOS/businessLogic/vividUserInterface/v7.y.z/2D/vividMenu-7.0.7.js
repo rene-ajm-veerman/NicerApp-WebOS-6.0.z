@@ -148,12 +148,15 @@ class naVividMenu {
           const d = submenu._depth || 0;
           const menuEl = this.menu;   // the root menu element (naVividMenu instance)
           const menuRect = menuEl.getBoundingClientRect();
+          debugger;
+          const li = $('.naComments_toolbarItemHover', this.menu)[0];
+          const liRect = li.getBoundingClientRect();
 
           Object.assign(submenu.style, {
             position: 'fixed',
             display: 'flex',
             opacity: '1',
-            top: (menuRect.top + 20) + 'px',
+            top: (menuRect.top + li.top + 20) + 'px',
             left: (menuRect.left + 20 + d * 20) + 'px',  // slight indent per depth
             bottom: 'auto',          // critical: stop anchoring to bottom of screen
             width: 'auto',

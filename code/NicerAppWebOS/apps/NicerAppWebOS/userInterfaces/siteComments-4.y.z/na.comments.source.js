@@ -555,6 +555,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             var html = $entry.find('.naComment_msgHTML').html() || '';
             var m = html.match(/#([\w\-]+)/g) || [];
             m.forEach(function (h) {
+                if (isHexColor(h)) return;
                 h = h.replace(/^#/, '');
                 if (!h) return;
                 if (!hashes[h]) hashes[h] = { count: 0, entries: [] };
@@ -674,11 +675,12 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         // Position & show
         $sub.css({
             display  : 'block',
-            position : 'absolute',
+            position : 'fixed',
             zIndex   : 1000000100,
-            left     : ($li.outerWidth() + 4) + 'px',
-            top      : '0px'
-        }).addClass('naComments_toolbarSubmenuVisible');
+            left     : $li.offset().left + 25,
+            top      : $li.offset().top + 100,
+        }).addClass('naComments_toolbarSubmenuVisible').fadeIn('normal').delay(100);
+        debugger;
 
         $li.addClass('naComments_toolbarItemHover');
     },
@@ -924,11 +926,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             + '</div></div>'
         );
         $('body').append($dlg);
-        setTimeout (()=>{
-
-        })
-        const x = document.querySelector('#newsApp__item__53__bg');
-        x.style.setProperty('display', 'none', 'important');
 
         $('#naCommentPhotoAlbumClose').on('click', function () {
             $('#naCommentPhotoAlbumDialog').remove();

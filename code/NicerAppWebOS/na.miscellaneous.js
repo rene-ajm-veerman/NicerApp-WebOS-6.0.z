@@ -11,6 +11,8 @@ const stringifyCircularJSON = obj => {
   });
 };
 
+const isHexColor = s => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(s);
+
 na.apps = {
     loaded : {}
 };

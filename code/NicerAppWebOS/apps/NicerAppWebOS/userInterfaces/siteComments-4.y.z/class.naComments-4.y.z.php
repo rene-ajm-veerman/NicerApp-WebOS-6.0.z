@@ -667,194 +667,194 @@ class class_naComments {
             //echo $json; exit;
             if (is_null($rootItemJSON)) $rootItemJSON = $json;//str_replace('\/','/',substr($json,1  ,strlen($json)-2));
         };
-            $rootItemJSON = preg_replacE('/#.*"/','"',$rootItemJSON);
-            $rootItemJSON = str_replace('\\/', '/', $rootItemJSON);
+        $rootItemJSON = preg_replace('/#.*"/','"',$rootItemJSON);
+        $rootItemJSON = str_replace('\\/', '/', $rootItemJSON);
 
 
 
-            // -------------------------------------------------
-            // 1. Extract the main page URL
-            // -------------------------------------------------
-            $pageUrl = '';
-            if ($rootItemJSON) {
-                $root = is_string($rootItemJSON) ? json_decode($rootItemJSON, true) : $rootItemJSON;
-                $pageUrl = is_array($root) ? ($root['url'] ?? '') : '';
+        // -------------------------------------------------
+        // 1. Extract the main page URL
+        // -------------------------------------------------
+        $pageUrl = '';
+        if ($rootItemJSON) {
+            $root = is_string($rootItemJSON) ? json_decode($rootItemJSON, true) : $rootItemJSON;
+            $pageUrl = is_array($root) ? ($root['url'] ?? '') : '';
+        }
+
+        // -------------------------------------------------
+        // 2. Prepare screenshots manager
+        // -------------------------------------------------
+        require_once dirname(__FILE__, 5) . '/boot.php';
+        require_once dirname(__FILE__, 5) . '/businessLogic/class.screenshots.php';
+        global $naWebOS;
+        $uDB2 = $naWebOS->dbsAdmin->findConnection('couchdb');
+        $screenshots = new naScreenshots($uDB2);
+
+        // Enqueue the main page
+        /*
+            *        if ($pageUrl) {
+            *            $screenshots->enqueue($pageUrl, [
+            *                'retain'   => 86400 * 7,
+            *                'priority' => 10
+            *            ]);
+}*/
+
+        // -------------------------------------------------
+        // 3. Ensure we have a screenshot for the main page
+        // -------------------------------------------------
+        $retainSeconds = 86400 * 7; // keep screenshots for 7 days (adjust as you like)
+
+        /*
+            *        if ($pageUrl) {
+            *            // This will return the existing ready one if still fresh,
+            *            // otherwise it enqueues a new job
+            *            $screenshots->enqueue($pageUrl, [
+            *                'retain'   => $retainSeconds,
+            *                'priority' => 10,          // high priority for the current page
+            *                'meta'     => ['source' => 'comments-header']
+            *            ]);
+}*/
+
+        // -------------------------------------------------
+        // 4. Optionally process a few jobs right now
+        //    (so the user often sees the new screenshot after a refresh)
+        // -------------------------------------------------
+        // Keep this number low so the page stays fast
+
+                $screenshots->processQueue([
+                    'maxJobs'      => 4,           // process max 2 jobs in this request
+                    'sleepSeconds' => 0,
+                    'verbose'      => false,
+                    'releaseStale' => true
+                ]);
+
+
+        // -------------------------------------------------
+        // 5. Continue with the normal comments rendering
+        // -------------------------------------------------
+        // ... your existing CouchDB query code for comments stays the same ...
+
+
+
+        global $naWebOS;
+        $db = $naWebOS->dbsAdmin->findConnection('couchdb');
+        $cdb = $db->cdb;
+        $in = &$_GET;
+        $fields = [
+            '_id', 'parentID', 'datetimeStr', 'categories',
+            'clientDatetime', 'clientTZoffset', 'clientIP', 'clientUsername',
+            'editedDatetime', 'editedDatetimeStr', 'editedTZoffset',
+            'msgHTML', 'hidden', 'attachments'
+        ];
+
+        $dbName = $db->dataSetName('cms_comments');
+        try {
+            $cdb->setDatabase($dbName, true);
+        } catch (Exception $e) {
+            return $e->getMessage();
+        }
+
+        // ── date range from the datepicker buttons ─────────────────────
+        $dateFrom = null;
+        $dateTo   = null;
+        if (is_array($post)) {
+            if (isset($post['dateFrom']) && $post['dateFrom'] !== '' && $post['dateFrom'] !== null) {
+                $dateFrom = (int)$post['dateFrom'];
             }
+            if (isset($post['dateTo']) && $post['dateTo'] !== '' && $post['dateTo'] !== null) {
+                $dateTo = (int)$post['dateTo'];
+            }
+        }
+        // belt-and-suspenders: also accept raw $_POST
+        if ($dateFrom === null && isset($_POST['dateFrom']) && $_POST['dateFrom'] !== '') {
+            $dateFrom = (int)$_POST['dateFrom'];
+        }
+        if ($dateTo === null && isset($_POST['dateTo']) && $_POST['dateTo'] !== '') {
+            $dateTo = (int)$_POST['dateTo'];
+        }
 
-            // -------------------------------------------------
-            // 2. Prepare screenshots manager
-            // -------------------------------------------------
-            require_once dirname(__FILE__, 5) . '/boot.php';
-            require_once dirname(__FILE__, 5) . '/businessLogic/class.screenshots.php';
-            global $naWebOS;
-            $uDB2 = $naWebOS->dbsAdmin->findConnection('couchdb');
-            $screenshots = new naScreenshots($uDB2);
+        $selector = [
+            'rootItemJSON' => $rootItemJSON
+        ];
 
-            // Enqueue the main page
-            /*
-             *        if ($pageUrl) {
-             *            $screenshots->enqueue($pageUrl, [
-             *                'retain'   => 86400 * 7,
-             *                'priority' => 10
-             *            ]);
-    }*/
+        if ($dateFrom !== null || $dateTo !== null) {
+            $range = [];
+            if ($dateFrom !== null) $range['$gte'] = $dateFrom;
+            if ($dateTo   !== null) $range['$lte'] = $dateTo;
+            $selector['clientDatetime'] = $range;
+        }
 
-            // -------------------------------------------------
-            // 3. Ensure we have a screenshot for the main page
-            // -------------------------------------------------
-            $retainSeconds = 86400 * 7; // keep screenshots for 7 days (adjust as you like)
+        $findCommand = [
+            'selector' => $selector,
+            'fields'   => &$fields,
+            'limit'    => 200,
+            'sort'     => [ ['clientDatetime' => 'asc'] ],  // sort on the same field as the range
+            // when a range is active, prefer the datetime index; otherwise keep the page index
+            'use_index' => ($dateFrom !== null || $dateTo !== null)
+            ? 'by_clientDatetime'
+            : '_design/20986d30727811fa9067a1e39a306d1b35fcf6d5'
+        ];          //echo '<pre>'; var_dump ($_SERVER); echo '</pre>';
+        echo '<pre>'; echo json_encode ($findCommand, JSON_PRETTY_PRINT); echo '</pre>';
+        exit();
 
-            /*
-             *        if ($pageUrl) {
-             *            // This will return the existing ready one if still fresh,
-             *            // otherwise it enqueues a new job
-             *            $screenshots->enqueue($pageUrl, [
-             *                'retain'   => $retainSeconds,
-             *                'priority' => 10,          // high priority for the current page
-             *                'meta'     => ['source' => 'comments-header']
-             *            ]);
-    }*/
+        $bm = 'abc';
+        $oldBM = 'def';
+        $results = [];
+        while ($bm!==$oldBM) {
+            if ($bm!=='abc') $findCommand['bookmark'] = $bm;
+            $call = $cdb->find($findCommand);
+            //echo '<pre>'; echo json_encode ($call, JSON_PRETTY_PRINT); echo '</pre>';
 
-            // -------------------------------------------------
-            // 4. Optionally process a few jobs right now
-            //    (so the user often sees the new screenshot after a refresh)
-            // -------------------------------------------------
-            // Keep this number low so the page stays fast
+            $oldBM = $bm;
+            if (
+                isset($call)
+                && property_exists($call,'body')
+                && property_exists($call->body, 'bookmark')
+                && is_string($call->body->bookmark)
+                && $call->body->bookmark !== ''
+                && $call->body->bookmark !== 'nil'
+            ) {
+                $bm = $call->body->bookmark;
+            } else {
+                $bm = 'abc';
+            };
 
-                    $screenshots->processQueue([
-                        'maxJobs'      => 4,           // process max 2 jobs in this request
-                        'sleepSeconds' => 0,
-                        'verbose'      => false,
-                        'releaseStale' => true
+            $results = array_merge_recursive($results, $this->transformResults_findCommand ($call));
+        }
+        $this->applyHiddenCategories($results, $cdb);
+        //exit();
+
+        // Also scan the comments that were just loaded for any mentioned URLs
+        foreach ($results as &$comment) {
+            if (!empty($comment['msgHTML'])) {
+                $foundUrls = $this->extractUrlsFromHtml($comment['msgHTML']);
+                //echo json_encode($foundUrls,JSON_PRETTY_PRINT);
+                foreach ($foundUrls as $u) {
+                    $img = $screenshots->buildFilePath($u);
+                    global $naWebOS;
+                    $comment['msgHTML'] = str_replace ($u, $u, $comment['msgHTML']).'<br/><a href="'.htmlspecialchars($u).'" target="_blank"><img style="width:100%" src="'.str_replace($naWebOS->domainPath,'',$img['absolute']).'_thumb.png"/></a>';
+                    $screenshots->enqueue($u, [
+                        'retain'   => 86400 * 7,
+                        'priority' => 5,
+                        'meta'     => ['source' => 'comment-text']
                     ]);
-
-
-            // -------------------------------------------------
-            // 5. Continue with the normal comments rendering
-            // -------------------------------------------------
-            // ... your existing CouchDB query code for comments stays the same ...
-
-
-
-            global $naWebOS;
-            $db = $naWebOS->dbsAdmin->findConnection('couchdb');
-            $cdb = $db->cdb;
-            $in = &$_GET;
-            $fields = [
-                '_id', 'parentID', 'datetimeStr', 'categories',
-                'clientDatetime', 'clientTZoffset', 'clientIP', 'clientUsername',
-                'editedDatetime', 'editedDatetimeStr', 'editedTZoffset',
-                'msgHTML', 'hidden', 'attachments'
-            ];
-
-            $dbName = $db->dataSetName('cms_comments');
-            try {
-                $cdb->setDatabase($dbName, true);
-            } catch (Exception $e) {
-                return $e->getMessage();
-            }
-
-            // ── date range from the datepicker buttons ─────────────────────
-            $dateFrom = null;
-            $dateTo   = null;
-            if (is_array($post)) {
-                if (isset($post['dateFrom']) && $post['dateFrom'] !== '' && $post['dateFrom'] !== null) {
-                    $dateFrom = (int)$post['dateFrom'];
-                }
-                if (isset($post['dateTo']) && $post['dateTo'] !== '' && $post['dateTo'] !== null) {
-                    $dateTo = (int)$post['dateTo'];
                 }
             }
-            // belt-and-suspenders: also accept raw $_POST
-            if ($dateFrom === null && isset($_POST['dateFrom']) && $_POST['dateFrom'] !== '') {
-                $dateFrom = (int)$_POST['dateFrom'];
-            }
-            if ($dateTo === null && isset($_POST['dateTo']) && $_POST['dateTo'] !== '') {
-                $dateTo = (int)$_POST['dateTo'];
-            }
+        }
 
-            $selector = [
-                'rootItemJSON' => $rootItemJSON
-            ];
+        // Process a couple of jobs right away
+        //$screenshots->processQueue([
+        //    'maxJobs' => 3,
+        //    'verbose' => false
+        //]);
 
-            if ($dateFrom !== null || $dateTo !== null) {
-                $range = [];
-                if ($dateFrom !== null) $range['$gte'] = $dateFrom;
-                if ($dateTo   !== null) $range['$lte'] = $dateTo;
-                $selector['clientDatetime'] = $range;
-            }
-
-            $findCommand = [
-                'selector' => $selector,
-                'fields'   => &$fields,
-                'limit'    => 200,
-                'sort'     => [ ['clientDatetime' => 'desc'] ],  // sort on the same field as the range
-                // when a range is active, prefer the datetime index; otherwise keep the page index
-                'use_index' => ($dateFrom !== null || $dateTo !== null)
-                ? 'by_clientDatetime'
-                : '_design/20986d30727811fa9067a1e39a306d1b35fcf6d5'
-            ];          //echo '<pre>'; var_dump ($_SERVER); echo '</pre>';
-            //echo '<pre>'; echo json_encode ($findCommand, JSON_PRETTY_PRINT); echo '</pre>';
-            //exit();
-
-            $bm = 'abc';
-            $oldBM = 'def';
-            $results = [];
-            while ($bm!==$oldBM) {
-                if ($bm!=='abc') $findCommand['bookmark'] = $bm;
-                $call = $cdb->find($findCommand);
-                //echo '<pre>'; echo json_encode ($call, JSON_PRETTY_PRINT); echo '</pre>';
-
-                $oldBM = $bm;
-                if (
-                    isset($call)
-                    && property_exists($call,'body')
-                    && property_exists($call->body, 'bookmark')
-                    && is_string($call->body->bookmark)
-                    && $call->body->bookmark !== ''
-                    && $call->body->bookmark !== 'nil'
-                ) {
-                    $bm = $call->body->bookmark;
-                } else {
-                    $bm = 'abc';
-                };
-
-                $results = array_merge_recursive($results, $this->transformResults_findCommand ($call));
-            }
-            $this->applyHiddenCategories($results, $cdb);
-            //exit();
-
-            // Also scan the comments that were just loaded for any mentioned URLs
-            foreach ($results as &$comment) {
-                if (!empty($comment['msgHTML'])) {
-                    $foundUrls = $this->extractUrlsFromHtml($comment['msgHTML']);
-                    //echo json_encode($foundUrls,JSON_PRETTY_PRINT);
-                    foreach ($foundUrls as $u) {
-                        $img = $screenshots->buildFilePath($u);
-                        global $naWebOS;
-                        $comment['msgHTML'] = str_replace ($u, $u, $comment['msgHTML']).'<br/><a href="'.htmlspecialchars($u).'" target="_blank"><img style="width:100%" src="'.str_replace($naWebOS->domainPath,'',$img['absolute']).'_thumb.png"/></a>';
-                        $screenshots->enqueue($u, [
-                            'retain'   => 86400 * 7,
-                            'priority' => 5,
-                            'meta'     => ['source' => 'comment-text']
-                        ]);
-                    }
-                }
-            }
-
-            // Process a couple of jobs right away
-            //$screenshots->processQueue([
-            //    'maxJobs' => 3,
-            //    'verbose' => false
-            //]);
-
-            return
-            '<link type="text/css" rel="StyleSheet" href="/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/na.comments.css?v=2026-12-19--11-12CET">'
-            . $this->formatHeader($rootItemJSON)
-            . '<div class="naComment_results">'
-            . $this->formatResults($results, $post)
-            . '</div>'
-            . $this->formatFooter();
+        return
+        '<link type="text/css" rel="StyleSheet" href="/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/na.comments.css?v=2026-12-19--11-12CET">'
+        . $this->formatHeader($rootItemJSON)
+        . '<div class="naComment_results">'
+        . $this->formatResults($results, $post)
+        . '</div>'
+        . $this->formatFooter();
     }
 
     public function transformResults_findCommand ($call) {
@@ -989,7 +989,7 @@ class class_naComments {
     public function sortTreeTopLevelNewestOnly(array &$nodes, int $depth = 0): void {
         if ($depth === 0) {
             // ONLY sort the root level newest → oldest
-            usort($nodes, fn($a, $b) => $b['datetimeStr'] <=> $a['datetimeStr']);
+            //usort($nodes, fn($a, $b) => $b['datetimeStr'] <=> $a['datetimeStr']);
         }
         // do NOT sort deeper levels → they stay oldest → newest
 
