@@ -794,8 +794,8 @@ class class_naComments {
             ? 'by_clientDatetime'
             : '_design/20986d30727811fa9067a1e39a306d1b35fcf6d5'
         ];          //echo '<pre>'; var_dump ($_SERVER); echo '</pre>';
-        echo '<pre>'; echo json_encode ($findCommand, JSON_PRETTY_PRINT); echo '</pre>';
-        exit();
+        //echo '<pre>t555:'; echo json_encode ($findCommand, JSON_PRETTY_PRINT); echo '</pre>';
+        //exit();
 
         $bm = 'abc';
         $oldBM = 'def';
@@ -849,20 +849,20 @@ class class_naComments {
         //]);
 
         $loadMoreTop = '<div class="naComments_loadMore naComments_loadMore_top" style="text-align:center;margin:10px 0;clear:both;">'
-        . '<a href="#" class="naComments_loadMoreLink" onclick="na.c.loadMore(\'newer\'); return false;" '
-        . 'style="display:inline-block;padding:6px 18px;background:rgba(40,120,180,0.45);border:1px solid rgba(120,180,255,0.6);'
-        . 'border-radius:8px;color:#e8f0ff;text-decoration:none;font-weight:600;text-shadow:1px 1px 2px rgba(0,0,0,0.7);">'
-        . '↑ Load more (newer)</a></div>';
-
-        $loadMoreBottom = '<div class="naComments_loadMore naComments_loadMore_bottom" style="text-align:center;margin:10px 0;clear:both;">'
         . '<a href="#" class="naComments_loadMoreLink" onclick="na.c.loadMore(\'older\'); return false;" '
         . 'style="display:inline-block;padding:6px 18px;background:rgba(40,120,180,0.45);border:1px solid rgba(120,180,255,0.6);'
         . 'border-radius:8px;color:#e8f0ff;text-decoration:none;font-weight:600;text-shadow:1px 1px 2px rgba(0,0,0,0.7);">'
-        . '↓ Load more (older)</a></div>';
+        . '↑ Load more (older)</a></div>';
+
+        $loadMoreBottom = '<div class="naComments_loadMore naComments_loadMore_bottom" style="text-align:center;margin:10px 0;clear:both;">'
+        . '<a href="#" class="naComments_loadMoreLink" onclick="na.c.loadMore(\'newer\'); return false;" '
+        . 'style="display:inline-block;padding:6px 18px;background:rgba(40,120,180,0.45);border:1px solid rgba(120,180,255,0.6);'
+        . 'border-radius:8px;color:#e8f0ff;text-decoration:none;font-weight:600;text-shadow:1px 1px 2px rgba(0,0,0,0.7);">'
+        . '↓ Load more (newer)</a></div>';
 
         return
-        '<link type="text/css" rel="StyleSheet" href="' . $cssUrl . '">'
-        . $this->formatHeader($rootItemJSON)
+        //'<link type="text/css" rel="StyleSheet" href="' . $cssUrl . '">'
+        $this->formatHeader($rootItemJSON)
         . $loadMoreTop
         . '<div class="vividDialogContent vividScrollpane naComment_results_scroll" style="overflow:auto;max-height:calc(100% - 184px);">'
         .   '<div class="naComment_results">'
@@ -1121,16 +1121,35 @@ class class_naComments {
                 'vividButton_icon_50x50 vbExpandComment', '_50x50', 'vbExpandComment',
                 '',
                 'na.c.onclick_btnExpandComment(event);',
-                                                '',
-                                                '',
+                '',
+                '',
 
-                                                1001, 'Expand comment',
-                                                'btnCssVividButton_outerBorder.png',
-                                                'btnCssVividButton.png',
-                                                'btnCssVividButton.greenYellow.png',
-                                                'btnPlus_shaded.png',
-                                                '', '', '', ''
+                1001, 'Expand comment',
+                'btnCssVividButton_outerBorder.png',
+                'btnCssVividButton.png',
+                'btnCssVividButton.greenYellow.png',
+                'btnPlus_shaded.png',
+                '', '', '', ''
             ).PHP_EOL;
+            //if ($t->userIsGovernmentAuthority())
+                $html .= $naWebOS->html_vividButton(
+                    1001, 'float:left',
+
+                    'btnCommentAdminUI',
+                    'vividButton_icon_50x50 vbExpandComment', '_50x50', 'vbExpandComment',
+                    '',
+                    'na.c.onclick_btnECommentAdminUI(event);',
+                    '',
+                    '',
+
+                    1001, 'Expand comment',
+                    'btnCssVividButton_outerBorder.png',
+                    'btnCssVividButton.png',
+                    'btnCssVividButton.red1b.png',
+                    'btnJustice2.png',
+                    '', '', '', ''
+                ).PHP_EOL;
+
             //echo '<pre style="color:yellow;background:purple;font-weight:bold;margin:10px;padding:10px;border-radius:10px">'; var_dump([$it['clientUsername'], $naUsername]); echo '</pre>';
             if (array_key_exists('clientUsername',$it) && na_plainUsername_from_couchdbUsername($it['clientUsername'])==$naUsername) {
                 /*$html .= $naWebOS->html_vividButton(
