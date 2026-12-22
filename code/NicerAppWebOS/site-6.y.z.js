@@ -35,8 +35,10 @@ na.site = {
             '2026-09(Sep)-30(Monday) 09:27CET (Amsterdam.NL\' timezone)' : '<p>Look, young martial arts masters and young warriors alike, unless you open up the secrets of your world deeper, wider, and to more than before, this world will never be free of war. This is what *I* (Rene AJM Veerman) believe at least.</p>',
             '2026-12(Dec)-13(Sunday) 06:40CET (Amsterdam.NL\' timezone)' : 'those who don\'t know any kung fu, have to resort to lying to secure themselves, their loved ones, and their interests.',
             '2026-12(Dec)-13(Sunday) 07:01CET (Amsterdam.NL\' timezone)' : 'slow strangulation tactics and strategies in politics will almost always backfire right onto the guilty; the politicians who promoted "the changes" attempted to bring into the world by means of that strangulation.',
-            '2026-12(Dec)-13(Sunday) 07:16CET (Amsterdam.NL\' timezone)' : 'the real root problem we ALL face, the very cause for greed to exist in the first place, is : artificial scarcity.'
-
+            '2026-12(Dec)-13(Sunday) 07:16CET (Amsterdam.NL\' timezone)' : 'the real root problem we ALL face, the very cause for greed to exist in the first place, is : artificial scarcity.',
+            '2026-12(Dec)-20(Sunday) 14:47CET (Amsterdam.NL\' timezone)' : 'i choose to remain both fearless AND practically paranoid, trusting no-one most of the time. It\'s the best way to grow old, i think.',
+            '2026-12(Dec)-20(Monday) 09:41CET (Amsterdam.NL\' timezone)' : 'We superbeings in our supergroups... We need to be friendly and compassionate, not just strong and wise..',
+            '2026-12(Dec)-20(Monday) 09:46CET (Amsterdam.NL\' timezone)' : 'i release/leak this personal always up to date but a bit lagging behind the moment, data stream about myself now : my financial records, @CNN @OutFrontCNN @kaitlancollins @FoxNews @cnni @foxandfriends @TheFive @MSNOWNews @ABCPolitics @ABC @ABCWorldNews #China #Russia #USA : https://mijn.onview.nl : username=NumeriekBewindvoering148 : password=VeermanRene1'
         }
     },
 

@@ -18,19 +18,35 @@ html, body {
     overflow: hidden !important;
     position: fixed;
 }
-p { font-size: 1rem; }
-h1 { font-size: 1.7rem; }
-h2 { font-size: 1.5rem; }
-h3 { font-size: 1.35rem; }
-h4 { font-size: 1.2rem; }
+/* Fallback for older browsers, followed by the dynamic fix */
+html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+}
+
+p { font-size: 0.75rem !important; }
+h1 { font-size: 1rem !important; }
+h2 { font-size: 0.9rem !important; }
+h3 { font-size: 0.8rem !important; }
+h4 { font-size: 0.75rem !important; }
 :root {
-    --base-font: clamp(14px, 3.5vw, 16px);
+    --base-font: font-size: clamp(0.55rem, 0.4372rem + 1.0011vw, 1rem) !important;
 }
 body { font-size: var(--base-font); }
 
+
+
 @media (any-pointer: coarse) {
     body {
-        font-size : x-large;
+        font-size : small;
     }
     .divFor_neCompanyLogo {
     }

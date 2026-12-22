@@ -1677,7 +1677,6 @@ if (!na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/applications/2D/news'])
             max = 800,
             w = Math.floor(Math.random() * (max - min + 1)) + min,
             h = Math.floor(Math.random() * (max - min + 1)) + min;
-
             var
             //min = 500,
             //max = 700,
@@ -2157,6 +2156,9 @@ if (!na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/applications/2D/news'])
             }
             wt -= iw;
             i--;
+
+
+            if (na.m.userDevice.isPhone) i = 2;
 
             var
             wu = wt, // wu = width used

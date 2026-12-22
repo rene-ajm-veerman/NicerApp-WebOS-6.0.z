@@ -21,7 +21,9 @@ global $naWebOS;
     <meta property="og:image" content="/NicerAppWebOS/screenshot_small.png">
     <meta property="og:description" content="{$description}">
     <meta name="description" content="{$description}">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=3, user-scalable=yes, viewport-fit=cover">
+    <!--<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=3, user-scalable=yes, viewport-fit=cover">-->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
 
     <title>{$title}</title>
     <!-- see fonts.google.com (thanks, Google!) -->
@@ -124,28 +126,6 @@ global $naWebOS;
     ];
 
 
-    echo $naWebOS->html_vividButton (
-        4, 'margin:0;position:relative;float:left;',
-
-        'btnShowStartMenu', 'vividButton_icon_50x50 btnCloseWindow grouped', '_50x50', 'grouped',
-        '',
-        'na.m.enterTrueFullscreen()',//'if (!$(this).is(\'.disabled\')) { $(\'#siteLogin\').fadeOut(\'fast\').delay(20).animate({top:-750}); }',
-                                     '',//'$(\'#siteStartMenu\').removeClass(\'hidden\').addClass(\'shown\')',
-                                     '',//'$(\'#siteStartMenu\')[0].vividUserInterface_2D_dialog.hide({evt:event,checkHeldUp:\'#siteStartMenu\'});',
-
-                                     4, null,
-
-                                     null,//'btnCssVividButton_outerBorder.png',
-                                     null,//'btnCssVividButton.png',
-                                     null,//'btnCssVividButton.grey2a.png',
-                                     'btnStartMenu.png',
-
-                                     '',
-
-                                     null,
-                                     null,
-                                     null
-    );
     global $naLAN;
     echo $naWebOS->html_vividButton (
         5, 'margin:0;position:relative;float:left;',
@@ -386,6 +366,29 @@ global $naWebOS;
             'grouped mouseout',
             null
         );
+        echo $naWebOS->html_vividButton (
+            4, 'margin:0;position:relative;float:left;',
+
+            'btnShowStartMenu', 'vividButton_icon_50x50 btnCloseWindow grouped', '_50x50', 'grouped',
+            '',
+            'debugger; na.m.toggleFullscreen()',//'if (!$(this).is(\'.disabled\')) { $(\'#siteLogin\').fadeOut(\'fast\').delay(20).animate({top:-750}); }',
+                                         '',//'$(\'#siteStartMenu\').removeClass(\'hidden\').addClass(\'shown\')',
+                                         '',//'$(\'#siteStartMenu\')[0].vividUserInterface_2D_dialog.hide({evt:event,checkHeldUp:\'#siteStartMenu\'});',
+
+                                         4, 'Toggle fullscreen',
+
+                                         null,//'btnCssVividButton_outerBorder.png',
+                                         null,//'btnCssVividButton.png',
+                                         null,//'btnCssVividButton.grey2a.png',
+                                         'btnFullScreen.png',
+
+                                         '',
+
+                                         'Toggle fullscreen',
+                                         null,
+                                         null
+        );
+
         ?>
     </div>
 

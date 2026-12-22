@@ -107,7 +107,7 @@ na.desktop = na.d = {
                 }
                 };
             },
-            margin : na.m.userDevice.isPhone?10:30
+            margin : na.m.userDevice.isPhone?10:35
         };
 
         for (var divIdx=0; divIdx < t.g.divs.length; divIdx++) {
@@ -362,10 +362,10 @@ na.desktop = na.d = {
                             case 'left':
                                 if (sn.element==='body') divs[divID].left = na.d.g.margin;
                                 else if (divs[sn.element]) {
+                                    debugger;
                                     if (divs[sn.element].left > divs[divID].left) {
                                         divs[divID].left = divs[sn.element].left + $(sn.element).width() + na.d.g.margin;
                                     } else {
-                                        debugger;
                                         divs[divID].width -= divs[sn.element].left - na.d.g.margin;
                                     }
                                 } else divs[divID].left = na.d.g.margin;
@@ -393,8 +393,8 @@ na.desktop = na.d = {
                     )
                     switch (section[sectionIdx][divID].growTo) {
                         case 'max':
-                            divs[divID].width = $(window).width() - divs[divID].left;// - na.d.g.margin;
-                            divs[divID].height = $(window).height() - divs[divID].top;// - na.d.g.margin;
+                            divs[divID].width = $(window).width() - divs[divID].left - na.d.g.margin;
+                            divs[divID].height = $(window).height() - divs[divID].top - na.d.g.margin;
                                 break;
                         case 'maxX':
                             divs[divID].width = $(window).width() - divs[divID].left - (

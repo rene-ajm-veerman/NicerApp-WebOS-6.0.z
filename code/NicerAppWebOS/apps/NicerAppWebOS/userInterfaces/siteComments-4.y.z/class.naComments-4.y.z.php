@@ -1375,7 +1375,7 @@ class class_naComments {
 
 
             // ── Categories the comment currently belongs to ──────────────────────────────
-            $html .= '<div class="naComment_categories" style="background:rgba(255,255,255,0.555);color:purple;padding:6px 10px;margin:10px;margin-left:80px;border-radius:8px;clear:both;overflow:hidden;">';
+            $html .= '<div class="naComment_categories" style="background:rgba(255,255,255,0.555);color:purple;padding:6px 10px;margin:10px;margin-left:140px;border-radius:8px;clear:both;overflow:hidden;">';
 
             if (!empty($it['categories']) && is_array($it['categories'])) {
                 foreach ($it['categories'] as $catId) {
@@ -1489,6 +1489,7 @@ class class_naComments {
                 $dbg[] = $mh; $mh = str_replace('<p><span class="backdropped"', '<p class="backdropped"', $mh);
                 $dbg[] = $mh; $mh = str_replace('</span>', '', $mh);
                 $dbg[] = $mh; $mh = str_replace('<p>', '<p class="backdropped">', $mh);
+                $dbg[] = $mh; $mh = str_replace('class="backdropped"', 'class="backdropped" style="margin-left:90px;"', $mh);
                 $dbg[] = $mh;
                 foreach ($dbg as $i=>$dl) {
                     if (is_string($dbg[$i]))$dbg[$i] = htmlentities($dl);
@@ -1529,7 +1530,7 @@ class class_naComments {
                     ];
                     $href = '/view/' . encode_base64_url(json_encode($viewPayload));
 
-                    $html .= '<a href="javascript:na.site.loadContent(event,\'' . htmlspecialchars($href) . '\');" class="nomod" style="margin-left:80px" title="' . htmlspecialchars($filename) . '">'
+                    $html .= '<a href="javascript:na.site.loadContent(event,\'' . htmlspecialchars($href) . '\');" class="nomod" style="margin-left:140px" title="' . htmlspecialchars($filename) . '">'
                     .  '<img src="' . ($thumb !== '' ? $thumb : $full) . '" alt="' . htmlspecialchars($filename) . '" loading="lazy"/>'
                     .  '</a>';
                 }
@@ -1540,7 +1541,7 @@ class class_naComments {
             $html .= "\t".'</div>'.PHP_EOL;
             $html .=
             "\t".$naWebOS->html_vividButton (
-                1001, 'margin-left:80px;',
+                1001, 'margin-left:140px;',
 
                 'btnAddSubComment',
                 'vividButton_icon_50x50 vbAddSubComment', '_50x50', 'vbAddSubComment',
@@ -2468,7 +2469,7 @@ class class_naComments {
             ]);
 
 
-            $html = '<div class="naComment_linkedScreenshots" style="margin-left:80px;margin-top:10px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">';
+            $html = '<div class="naComment_linkedScreenshots" style="margin-left:140px;margin-top:10px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">';
             $count = 0;
 
             foreach ($urls as $url) {

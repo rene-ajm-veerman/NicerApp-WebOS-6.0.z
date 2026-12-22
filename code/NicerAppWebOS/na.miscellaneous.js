@@ -1866,12 +1866,11 @@ require('fs').writeFileSync('full_unicode_js.base64', base64);
 
 
 
-    enterTrueFullscreen : async function() {
+    enterTrueFullscreen : function() {
         const elem = document.documentElement; // or document.body
-
         try {
             if (elem.requestFullscreen) {
-                await elem.requestFullscreen({ navigationUI: "hide" });
+                elem.requestFullscreen({ navigationUI: "hide" });
             } else if (elem.webkitRequestFullscreen) { // older Safari
                 elem.webkitRequestFullscreen();
             }
@@ -1892,9 +1891,9 @@ require('fs').writeFileSync('full_unicode_js.base64', base64);
     // Optional: toggle
     toggleFullscreen : function() {
         if (!document.fullscreenElement) {
-            enterTrueFullscreen();
+            na.m.enterTrueFullscreen();
         } else {
-            exitFullscreen();
+            na.m.exitFullscreen();
         }
     },
 
