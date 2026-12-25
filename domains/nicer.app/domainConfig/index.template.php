@@ -38,7 +38,16 @@ global $naWebOS;
     Currently unstable, see https://github.com/jquery/jquery/issues/5721
     -->
 
+
 {$javascriptLinks}
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "/NicerAppWebOS/3rd-party/3D/libs/three.js/build/three.module.js",
+            "three/addons/": "/NicerAppWebOS/3rd-party/3D/libs/three.js/examples/jsm/"
+        }
+    }
+    </script>
     <script type="text/javascript" src="/NicerAppWebOS/3rd-party/tinymce-4.9.11/js/tinymce/tinymce.js"></script>
     <script type="text/javascript" src="/NicerAppWebOS/3rd-party/tinymce-4.9.11/js/tinymce/jquery.tinymce.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>

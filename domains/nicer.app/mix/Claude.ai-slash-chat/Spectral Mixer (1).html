@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spectral Mixer</title>
+<meta name="claude:search" content="A browser audio mixer. Add MP3 or other audio files, see their spectrograms, set volume, speed and pitch, drag each along a shared timeline, then play the mix or save it as MP3.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0f6;--fg:#191a2b;--panel:#fff;--accent:#b0246f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141425;--fg:#e8e8f4;--panel:#1f1f36;--accent:#ff79b8}}
+:root[data-theme=dark]{--bg:#141425;--fg:#e8e8f4;--panel:#1f1f36;--accent:#ff79b8}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px "IBM Plex Sans",system-ui,sans-serif}
+header,.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 12px}
+header{background:var(--panel);border-bottom:3px solid var(--accent)}
+h1{font-size:18px;margin:0 12px 0 0}
+button,.add{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--accent);border-radius:4px;padding:5px 12px;cursor:pointer}
+.track{background:var(--panel);margin-top:8px}
+canvas{display:block;width:100%;height:180px;background:#0b0a1c;cursor:grab;touch-action:pan-y}
+input[type=range]{accent-color:var(--accent);vertical-align:middle;width:130px}
+b{overflow-wrap:anywhere}
+</style></head><body>
+<header>
+<h1>Spectral Mixer</h1>
+<label class="add">Add audio files<input id="file" type="file" accept="audio/*" multiple hidden></label>
+<button id="play">Play all in mix</button>
+<button id="stop">Stop</button>
+<button id="rt">Save MP3 (realtime)</button>
+<button id="fast">Save MP3 (fast)</button>
+<button id="savecfg">Save settings</button>
+<label class="add">Load settings<input id="cfg" type="file" accept=".json,application/json" hidden></label>
+<span id="msg" role="status">Add files to start. Click a spectrogram to mark a position, drag it to move its start. Right-click a line to add or delete a waypoint; drag dots to shape it.</span>
+</header>
+<main id="list"></main>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), ctx=new AudioContext({sampleRate:44100}), SR=ctx.sampleRate;
+let tracks=[], session=null, span=30, job=0, dragging=false;
+const say=t=>$('msg').textContent=t, tick=()=>new Promise(r=>setTimeout(r));
+const len=t=>t.map[t.map.length-1];
+const RNG={vol:[0,100,'#6f6','Volume',1],speed:[.2,3,'#fc3','Speed',.05],pitch:[.2,2,'#5cf','Pitch',.05]};
+const yOf=(k,v)=>172-(v-RNG[k][0])/(RNG[k][1]-RNG[k][0])*164;
+const vOf=(k,y)=>{const [a,b,,,st]=RNG[k];return +(Math.round(Math.max(a,Math.min(b,a+(172-y)/164*(b-a)))/st)*st).toFixed(2)};
+function val(t,k,s){const p=t.env[k];if(!p.length)return t[k];if(s<=p[0].t)return p[0].v;
+ for(let i=1;i<p.length;i++)if(s<=p[i].t){const a=p[i-1],b=p[i];return a.v+(b.v-a.v)*(s-a.t)/(b.t-a.t||1)}return p[p.length-1].v}
+/* map: source time to output time, the integral of 1/speed */
+function remap(t){const n=Math.ceil(t.buf.duration/.02),d=t.buf.duration/n,m=new Float64Array(n+1);
+ for(let i=0;i<n;i++)m[i+1]=m[i]+d/val(t,'speed',(i+.5)*d);t.map=m}
+function toOut(t,s){const n=t.map.length-1,x=Math.max(0,Math.min(n,s/t.buf.duration*n)),i=Math.min(n-1,x|0);return t.map[i]+(t.map[i+1]-t.map[i])*(x-i)}
+function toSrc(t,o){const m=t.map,n=m.length-1;let a=0,b=n;while(b-a>1){const c=(a+b)>>1;m[c]<=o?a=c:b=c}
+ return Math.max(0,Math.min(n,a+(o-m[a])/(m[b]-m[a])))*t.buf.duration/n}
+
+function fft(re,im){const n=re.length;
+ for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+ for(let s=2;s<=n;s*=2){const a=-2*Math.PI/s;for(let k=0;k<s/2;k++){const c=Math.cos(a*k),d=Math.sin(a*k);
+  for(let i=k;i<n;i+=s){const j=i+s/2,x=re[j]*c-im[j]*d,y=re[j]*d+im[j]*c;re[j]=re[i]-x;im[j]=im[i]-y;re[i]+=x;im[i]+=y}}}}
+
+function spectrogram(buf){const W=1200,H=128,N=1024,d=buf.getChannelData(0),c=document.createElement('canvas');c.width=W;c.height=H;
+ const g=c.getContext('2d'),img=g.createImageData(W,H),re=new Float32Array(N),im=new Float32Array(N);
+ for(let x=0;x<W;x++){const p=Math.floor(x/W*Math.max(0,d.length-N));
+  for(let i=0;i<N;i++){re[i]=(d[p+i]||0)*(.5-.5*Math.cos(2*Math.PI*i/N));im[i]=0}fft(re,im);
+  for(let y=0;y<H;y++){const bin=Math.floor(Math.pow(N/2-1,1-y/H));
+   const v=Math.max(0,Math.min(1,(20*Math.log10(Math.hypot(re[bin],im[bin])+1e-9)+40)/80)),o=(y*W+x)*4;
+   img.data.set([255*Math.min(1,v*1.6),255*Math.max(0,v*1.7-.7),255*(v<.5?v*1.4:1.4-v*1.4),255],o)}}
+ g.putImageData(img,0,0);return c}
+
+/* WSOLA time-stretch by pitch/speed, then resample by pitch; both may vary over time */
+async function render(t){const key=JSON.stringify([t.speed,t.pitch,t.env]);if(t.key===key)return t.out;
+ const {buf}=t,L=buf.length,N=2048,H=1024,E=t.env;
+ let ch=[0,1].map(i=>buf.getChannelData(Math.min(i,buf.numberOfChannels-1))),noms=null;
+ if(E.speed.length||E.pitch.length||Math.abs(t.pitch/t.speed-1)>.001){
+  noms=[];for(let p=0;p<L;p+=H*val(t,'speed',p/SR)/val(t,'pitch',p/SR))noms.push(p);
+  const n=noms.length*H,out=[new Float32Array(n+N),new Float32Array(n+N)],a=ch[0];let prev=0;
+  for(let k=0;k<noms.length;k++){let pos=Math.round(noms[k]);
+   if(k){const ref=prev+H;let best=-1e30,bd=0;
+    for(let d=-512;d<=512;d+=8){if(pos+d<0)continue;let c=0,e=1e-9;for(let i=0;i<H;i+=4){const v=a[pos+d+i]||0;c+=v*(a[ref+i]||0);e+=v*v}
+     const score=c/Math.sqrt(e);if(score>best){best=score;bd=d}}pos+=bd}
+   for(let i=0;i<N;i++){const w=(!k&&i<H)?1:.5-.5*Math.cos(2*Math.PI*i/N);for(let c=0;c<2;c++)out[c][k*H+i]+=w*(ch[c][pos+i]||0)}
+   prev=pos;if(k%400===399)await tick()}
+  ch=out}
+ const m=Math.max(1,Math.round(len(t)*SR)),res=ctx.createBuffer(2,m,SR),o=[res.getChannelData(0),res.getChannelData(1)];
+ let p=0,rate=1,gain=1;
+ for(let i=0;i<m;i++){
+  if(i%64===0){let src=p;if(noms){const k=Math.min(noms.length-1,p/H|0);src=noms[k]+(p-k*H)*((noms[k+1]??L)-noms[k])/H}
+   rate=val(t,'pitch',src/SR);gain=E.vol.length?val(t,'vol',src/SR)/100:1}
+  const j=p|0;for(let c=0;c<2;c++){const a=ch[c];o[c][i]=gain*((a[j]||0)+((a[j+1]||0)-(a[j]||0))*(p-j))}p+=rate}
+ t.key=key;t.out=res;return res}
+
+function fit(){span=Math.max(10,...tracks.map(t=>t.off+len(t)))*1.1}
+function draw(){for(const t of tracks){const c=t.cv,w=c.clientWidth;if(c.width!==w)c.width=w;const g=c.getContext('2d'),pps=w/span,D=t.buf.duration,X=s=>(t.off+toOut(t,s))*pps;
+  g.clearRect(0,0,w,180);
+  for(let i=0;i<400;i++){const a=X(i*D/400);g.drawImage(t.img,i*3,0,3,128,a,0,X((i+1)*D/400)-a+1,180)}
+  for(const k in RNG){g.strokeStyle=g.fillStyle=RNG[k][2];g.lineWidth=2;g.beginPath();
+   [...Array.from({length:301},(_,i)=>i*D/300),...t.env[k].map(p=>p.t)].sort((a,b)=>a-b).forEach((s,i)=>g[i?'lineTo':'moveTo'](X(s),yOf(k,val(t,k,s))));g.stroke();
+   for(const p of t.env[k]){g.beginPath();g.arc(X(p.t),yOf(k,p.v),5,0,7);g.fill()}}
+  const line=(sec,col)=>{g.fillStyle=col;g.fillRect(sec*pps-1,0,2,180)};
+  line(t.off+toOut(t,t.mark),'#fff');
+  if(session&&session.list.includes(t))line(ctx.currentTime-session.t0+session.from,'#f44');
+  t.info.textContent=`starts at ${t.off.toFixed(2)} s, mark ${t.mark.toFixed(2)} s of ${D.toFixed(1)} s`}}
+function loop(){draw();if(session){if(ctx.currentTime-session.t0+session.from>=session.end+(session.rec?.4:0))stop();else requestAnimationFrame(loop)}}
+
+function addTrack(name,buf){const t={name,buf,vol:100,speed:1,pitch:1,off:0,mark:0,env:{vol:[],speed:[],pitch:[]},img:spectrogram(buf)};
+ const el=document.createElement('section');el.className='track';remap(t);const ui={};
+ el.innerHTML='<div class="bar"><b></b><button data-a="one">Play from mark</button></div><canvas height="180"></canvas>';
+ el.querySelector('b').textContent=name;const bar=el.firstChild;
+ for(const [k,label,min,max,step] of [['vol','Volume',0,100,1],['speed','Speed',.2,3,.05],['pitch','Pitch',.2,2,.05]]){
+  const l=document.createElement('label');l.innerHTML=`${label} <input type="range" min="${min}" max="${max}" step="${step}" value="${t[k]}"> <output>${t[k]}</output>`;
+  const i=l.querySelector('input');ui[k]=[i,l.querySelector('output')];l.style.borderBottom='3px solid '+RNG[k][2];
+  i.oninput=()=>{l.querySelector('output').textContent=i.value;if(k==='vol'){t.vol=+i.value;if(t.gain)t.gain.gain.value=t.env.vol.length?1:t.vol/100}};
+  i.onchange=()=>{if(k!=='vol'){stop();t[k]=+i.value;remap(t);fit();draw()}};bar.append(l)}
+ const del=document.createElement('button');del.textContent='Delete';
+ del.onclick=()=>{stop();tracks=tracks.filter(x=>x!==t);el.remove();fit();draw()};
+ t.info=document.createElement('span');bar.append(del,t.info);
+ bar.querySelector('[data-a=one]').onclick=()=>start([t],t.off+toOut(t,t.mark),false);
+ const c=t.cv=el.querySelector('canvas');let down=null;
+ const sync=()=>{for(const k in ui){const has=t.env[k].length>0,[i,o]=ui[k];i.disabled=has;o.textContent=has?'waypoints':t[k]}};
+ const at=e=>{const pps=c.clientWidth/span,x=e.offsetX,y=e.offsetY;let point=null,line=null,best=10;
+  const o=x/pps-t.off,src=toSrc(t,o);
+  for(const k in RNG){for(const p of t.env[k])if(Math.hypot((t.off+toOut(t,p.t))*pps-x,yOf(k,p.v)-y)<9)point={k,p};
+   const d=Math.abs(yOf(k,val(t,k,src))-y);if(o>=0&&o<=len(t)&&d<best){best=d;line={k,src}}}
+  return{pps,o,src,point,line}};
+ const changed=k=>{if(k==='speed')remap(t);sync();draw()};
+ c.oncontextmenu=e=>{e.preventDefault();stop();down=null;const h=at(e);let k;
+  if(h.point){k=h.point.k;t.env[k].splice(t.env[k].indexOf(h.point.p),1)}
+  else if(h.line){k=h.line.k;t.env[k].push({t:h.line.src,v:+val(t,k,h.line.src).toFixed(2)});t.env[k].sort((a,b)=>a.t-b.t)}
+  else return say('Right-click on a line to add a waypoint, or on a dot to delete it.');
+  changed(k);fit();draw()};
+ c.onpointerdown=e=>{if(e.button)return;stop();down={x:e.clientX,off:t.off,moved:false,point:at(e).point};c.setPointerCapture(e.pointerId)};
+ c.onpointermove=e=>{if(!down)return;const dx=e.clientX-down.x;if(Math.abs(dx)>4)down.moved=true;
+  if(down.point){const {k,p}=down.point,a=t.env[k],i=a.indexOf(p);
+   p.t=Math.max(a[i-1]?.t??0,Math.min(a[i+1]?.t??t.buf.duration,at(e).src));p.v=vOf(k,e.offsetY);
+   say(`${RNG[k][3]} ${p.v} at ${p.t.toFixed(2)} s`);changed(k)}
+  else if(down.moved){t.off=Math.max(-len(t),down.off+dx/(c.clientWidth/span));draw()}};
+ c.onpointerup=e=>{if(!down)return;if(!down.moved&&!down.point)t.mark=at(e).src;else fit();down=null;draw()};
+ c.onpointercancel=()=>down=null;
+ t.apply=cfg=>{const num=(v,a,b,d)=>Number.isFinite(v)?Math.max(a,Math.min(b,v)):d,D=buf.duration;
+  for(const k in RNG){const [a,b]=RNG[k];t[k]=num(cfg[k],a,b,t[k]);ui[k][0].value=t[k];
+   t.env[k]=(Array.isArray(cfg.env?.[k])?cfg.env[k]:[]).filter(p=>Number.isFinite(p?.t)&&Number.isFinite(p?.v)).map(p=>({t:num(p.t,0,D,0),v:num(p.v,a,b,t[k])})).sort((x,y)=>x.t-y.t)}
+  remap(t);t.off=num(cfg.off,-len(t),36000,0);t.mark=num(cfg.mark,0,D,0);sync()};
+ const i=pending.findIndex(p=>p.name===name);if(i>=0)t.apply(pending.splice(i,1)[0]);
+ tracks.push(t);$('list').append(el);fit();draw()}
+
+let pending=[];
+$('savecfg').onclick=()=>{if(!tracks.length&&!pending.length)return say('Add a file first.');
+ const list=[...tracks.map(({name,vol,speed,pitch,off,mark,env})=>({name,vol,speed,pitch,off,mark,env})),...pending];
+ save(new Blob([JSON.stringify({app:'spectral-mixer',version:1,tracks:list},null,2)],{type:'application/json'}),'mix-settings.json')};
+$('cfg').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const data=JSON.parse(await f.text());if(data.app!=='spectral-mixer'||!Array.isArray(data.tracks))throw 0;
+  stop();const free=[...tracks];pending=[];
+  for(const cfg of data.tracks){if(!cfg||typeof cfg.name!=='string')continue;
+   const i=free.findIndex(t=>t.name===cfg.name);if(i>=0)free.splice(i,1)[0].apply(cfg);else pending.push(cfg)}
+  fit();draw();say(pending.length?'Settings loaded. Now add: '+pending.map(p=>p.name).join(', '):'Settings restored.')}
+ catch{say('That file is not a Spectral Mixer settings file.')}};
+
+$('file').onchange=async e=>{await ctx.resume();for(const f of [...e.target.files]){say('Reading '+f.name+'…');
+  try{const b=await ctx.decodeAudioData(await f.arrayBuffer());await tick();addTrack(f.name,b);say('Added '+f.name)}
+  catch{say('Could not decode '+f.name+'. Try another audio format.')}}e.target.value=''};
+
+function encoder(){const enc=new lamejs.Mp3Encoder(2,SR,192),parts=[];
+ const pcm=a=>Int16Array.from(a,v=>Math.max(-1,Math.min(1,v))*32767);
+ return{add(l,r){const b=enc.encodeBuffer(pcm(l),pcm(r));if(b.length)parts.push(new Uint8Array(b))},
+  done(){parts.push(new Uint8Array(enc.flush()));return new Blob(parts,{type:'audio/mpeg'})}}}
+async function save(blob,filename='mix.mp3'){
+ try{if(window.claude){const d=await claude.use('downloads');if(!d){say('Saving is not available in this view.');return}await d.save({filename,data:blob})}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click()}
+  say('Saved '+filename)}catch(e){say('Not saved: '+(e.message||e.code))}}
+
+function stop(){job++;const s=session;if(!s)return;session=null;
+ s.nodes.forEach(n=>{try{n.stop()}catch{}});s.master.disconnect();
+ if(s.rec){s.rec.disconnect();save(s.enc.done())}draw()}
+async function prepare(list){for(const t of list){say('Processing audio…');await render(t)}say('Ready')}
+async function start(list,from,record){stop();if(!list.length)return say('Add a file first.');
+ const mine=++job;await ctx.resume();await prepare(list);if(mine!==job)return;
+ const master=ctx.createGain(),t0=ctx.currentTime+.1,s={list,from,t0,master,nodes:[],end:Math.max(...list.map(t=>t.off+len(t)))};
+ if(record){s.enc=encoder();s.rec=ctx.createScriptProcessor(4096,2,2);
+  s.rec.onaudioprocess=e=>{if(session===s&&e.playbackTime>=t0&&e.playbackTime<t0+s.end-from+.3)s.enc.add(e.inputBuffer.getChannelData(0),e.inputBuffer.getChannelData(1))};
+  master.connect(s.rec);s.rec.connect(ctx.destination);say('Recording. Volume changes are captured; Stop saves what has played.')}
+ master.connect(ctx.destination);
+ for(const t of list){const at=t.off-from;if(at+len(t)<=0)continue;const n=ctx.createBufferSource();n.buffer=t.out;
+  t.gain=ctx.createGain();t.gain.gain.value=t.env.vol.length?1:t.vol/100;n.connect(t.gain).connect(master);n.start(t0+Math.max(0,at),Math.max(0,-at));s.nodes.push(n)}
+ session=s;loop()}
+async function fast(){stop();if(!tracks.length)return say('Add a file first.');const mine=++job,list=[...tracks];
+ await prepare(list);if(mine!==job)return;
+ const n=Math.ceil(Math.max(1,...list.map(t=>(t.off+len(t))*SR))),mix=[new Float32Array(n),new Float32Array(n)];
+ for(const t of list){const at=Math.round(t.off*SR);for(let c=0;c<2;c++){const a=t.out.getChannelData(c);
+  for(let i=Math.max(0,-at);i<a.length&&i+at<n;i++)mix[c][i+at]+=a[i]*(t.env.vol.length?1:t.vol/100)}}
+ let peak=1;for(const m of mix)for(const v of m)peak=Math.max(peak,Math.abs(v));
+ if(peak>1)for(const m of mix)for(let i=0;i<n;i++)m[i]/=peak;
+ const enc=encoder();for(let i=0,k=0;i<n;i+=11520,k++){enc.add(mix[0].subarray(i,i+11520),mix[1].subarray(i,i+11520));
+  if(k%40===0){say(`Encoding ${Math.round(i/n*100)}%`);await tick();if(mine!==job)return say('Save cancelled.')}}
+ await save(enc.done())}
+$('play').onclick=()=>start([...tracks],0,false);
+$('rt').onclick=()=>start([...tracks],0,true);
+$('fast').onclick=fast;
+$('stop').onclick=()=>{stop();say('Stopped')};
+onresize=draw;
+</script></body></html>

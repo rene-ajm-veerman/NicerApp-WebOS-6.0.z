@@ -1597,7 +1597,7 @@ class class_naComments {
             }
         }
 
-        $db     = $naWebOS->dbsAdmin->findConnection('couchdb');
+        $db     = $naWebOS->dbs->findConnection('couchdb');
         $cdb    = $db->cdb;
         $dbName = $db->dataSetName('cms_comments');
         $cdb->setDatabase($dbName, true);
@@ -1688,7 +1688,7 @@ class class_naComments {
         }
 
         // HTML in the same style as the page-specific view, grouped by page
-        $html .= '<div class="naComment_header_div"><h2 class="naComments_header">New comments'
+        $html = '<div class="naComment_header_div"><h2 class="naComments_header">New comments'
         . ' <span style="font-size:0.75em;opacity:0.555">(since '
         . htmlspecialchars(naDateTimeStr($since, 0))
         . ')</span></h2></div>';

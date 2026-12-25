@@ -56,15 +56,18 @@
     <?php
     }
     ?>
+    <h1 class="contentSectionTitle1">Music</h1>
+    <h2 class="contentSectionTitle2" style="margin-left:50px;"><a href="https://zoned.at/xmas" class="contentSectionTitle2_a nomod noPushState" target="mDJF">DJ Firesnake (and 1TB more of music)</a></h2>
+    <h2 class="contentSectionTitle2" style="margin-left:50px;"><a href="https://nicer.app/3d" class="contentSectionTitle2_a nomod noPushState" target="m3D">1TB of music in a 3D interface</a></h2>
+    <h2 class="contentSectionTitle2" style="margin-left:50px;"><a href="https://nicer.app/mix" class="contentSectionTitle2_a nomod noPushState" target="mMix">Music mixing app</a></h2>
+
+
     <h1 class="contentSectionTitle1">Assorted apps</h1>
     <h2 class="contentSectionTitle2" style="margin-left:50px;"><a href="https://said.by" class="contentSectionTitle2_a nomod noPushState" target="_new">Social Media features (on said.by)</a></h2>
 
     <h2 class="contentSectionTitle2" style="margin-left:50px;"><a href="https://zoned.at" target="zonedAt" class="contentSectionTitle2_a">URL redirection (on https://zoned.at)</a></h2>
 
     <h2 class="contentSectionTitle2" style="margin-left:50px;"><a href="/logs" class="contentSectionTitle2_a">View logs</a></h2>
-
-
-
 
     <p class="backdropped" style="margin-left:50px"><a href="https://nicer.app/warViewers" class="nomod noPushState" target="naWS">War Simulator</a>.<br/>
     <a href="https://grok.com/share/c2hhcmQtMw_7b338c5a-f1af-4b4f-bc8c-f5a732f37fb8" class="nomod noPushState" target="grokWarSimulatorChat">Functional specifications</a>.
