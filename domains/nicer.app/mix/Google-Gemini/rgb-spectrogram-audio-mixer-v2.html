@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RGB Spectrogram Audio Mixer & MP3 Tween Automator</title>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #181c23;
+    --panel-alt: #202630;
+    --border: #2e3644;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --vol-color: #ffd166;
+    --speed-color: #06d6a0;
+    --pitch-color: #ef476f;
+    --danger: #f85149;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+  }
+  header {
+    width: 100%;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .title-group h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .title-group p {
+    margin: 3px 0 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .legend-inline {
+    display: flex;
+    gap: 12px;
+    font-size: 0.78rem;
+    background: var(--panel-alt);
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 4px;
+  }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  button, label.btn {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  button:hover, label.btn:hover {
+    background: #2a3240;
+    border-color: #445063;
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  button.primary {
+    background: #1f6feb;
+    border-color: #388bfd;
+    color: #fff;
+  }
+  button.primary:hover:not(:disabled) {
+    background: #388bfd;
+  }
+  button.success {
+    background: #238636;
+    border-color: #2ea043;
+    color: #fff;
+  }
+  button.success:hover:not(:disabled) {
+    background: #2ea043;
+  }
+  button.danger {
+    background: rgba(248, 81, 73, 0.12);
+    border-color: rgba(248, 81, 73, 0.4);
+    color: #ff7b72;
+  }
+  button.danger:hover:not(:disabled) {
+    background: rgba(248, 81, 73, 0.25);
+  }
+  input[type="file"] {
+    display: none;
+  }
+  main {
+    width: 100%;
+    padding: 18px 24px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .empty-state {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--muted);
+    background: rgba(24, 28, 35, 0.5);
+  }
+  .track-card {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .track-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .track-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .mod-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    background: var(--panel-alt);
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .mod-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .mod-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+  }
+  .mod-label-row strong {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .spec-wrapper {
+    position: relative;
+    width: 100%;
+    height: 185px;
+    background: #07080a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  canvas.spec-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+  .spec-hint {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  #contextMenu {
+    position: fixed;
+    display: none;
+    background: #1c212b;
+    border: 1px solid #3c4657;
+    border-radius: 8px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    padding: 6px;
+    z-index: 1000;
+    min-width: 240px;
+  }
+  #contextMenu button {
+    width: 100%;
+    justify-content: flex-start;
+    border: none;
+    background: transparent;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+    border-radius: 5px;
+  }
+  #contextMenu button:hover {
+    background: #2b3342;
+  }
+  #contextMenu hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 5px 0;
+  }
+  #statusBanner {
+    display: none;
+    background: #1c2536;
+    border-bottom: 1px solid #2d3d59;
+    padding: 8px 24px;
+    font-size: 0.82rem;
+    color: #9ecbff;
+    align-items: center;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-group">
+    <h1>RGB Spectrogram Audio Mixer</h1>
+    <p>Bass = Red &bull; Midtones = Green &bull; Highs = Blue &bull; Right-click to add/remove waypoints &bull; Drag waypoints to adjust</p>
+  </div>
+
+  <div class="legend-inline">
+    <span><i class="dot" style="background:var(--vol-color)"></i>Volume (0–100)</span>
+    <span><i class="dot" style="background:var(--speed-color)"></i>Speed (0.2–3.0x)</span>
+    <span><i class="dot" style="background:var(--pitch-color)"></i>Pitch (0.2–2.0x)</span>
+  </div>
+
+  <div class="controls-bar">
+    <label class="btn primary" for="fileInput">+ Add Audio Files</label>
+    <input type="file" id="fileInput" accept="audio/*" multiple>
+    <button id="playAllBtn" class="success" disabled>&#9654; Play Mix</button>
+    <button id="stopAllBtn" disabled>&#9632; Stop</button>
+    <button id="exportFastBtn" disabled>&#8681; Save MP3 (Fast)</button>
+    <button id="exportRealtimeBtn" disabled>&#9201; Save MP3 (Realtime)</button>
+  </div>
+</header>
+
+<div id="statusBanner">
+  <span id="statusText">Ready</span>
+  <span id="timeReadout">0.00s</span>
+</div>
+
+<main id="tracksContainer">
+  <div class="empty-state" id="emptyState">
+    <h3>No Audio Tracks Loaded</h3>
+    <p>Click <strong>+ Add Audio Files</strong> above to preload MP3/WAV/OGG files and inspect their natural RGB spectrograms.</p>
+  </div>
+</main>
+
+<div id="contextMenu"></div>
+
+<script>
+(() => {
+  const fileInput = document.getElementById('fileInput');
+  const tracksContainer = document.getElementById('tracksContainer');
+  const emptyState = document.getElementById('emptyState');
+  const playAllBtn = document.getElementById('playAllBtn');
+  const stopAllBtn = document.getElementById('stopAllBtn');
+  const exportFastBtn = document.getElementById('exportFastBtn');
+  const exportRealtimeBtn = document.getElementById('exportRealtimeBtn');
+  const contextMenu = document.getElementById('contextMenu');
+  const statusBanner = document.getElementById('statusBanner');
+  const statusText = document.getElementById('statusText');
+  const timeReadout = document.getElementById('timeReadout');
+
+  let audioCtx = null;
+  let tracks = [];
+  let isPlaying = false;
+  let playStartTime = 0;
+  let animFrameId = null;
+  let activeNodes = [];
+  let realtimeAbort = false;
+
+  // Dragging state for interactive waypoints
+  let dragState = null; // { track, key, pointObj }
+  let hoveredState = null; // { track, key, pointObj }
+
+  const PARAM_META = {
+    volume: { key: 'volume', label: 'Volume', min: 0, max: 100, color: '#ffd166', fmt: v => Math.round(v) },
+    speed:  { key: 'speed',  label: 'Play Speed', min: 0.2, max: 3.0, color: '#06d6a0', fmt: v => v.toFixed(2) + 'x' },
+    pitch:  { key: 'pitch',  label: 'Pitch', min: 0.2, max: 2.0, color: '#ef476f', fmt: v => v.toFixed(2) + 'x' }
+  };
+
+  function ensureAudioContext() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function setStatus(msg, show = true) {
+    statusBanner.style.display = show ? 'flex' : 'none';
+    statusText.textContent = msg;
+  }
+
+  function updateGlobalButtons() {
+    const hasTracks = tracks.length > 0;
+    playAllBtn.disabled = !hasTracks || isPlaying;
+    stopAllBtn.disabled = !isPlaying;
+    exportFastBtn.disabled = !hasTracks || isPlaying;
+    exportRealtimeBtn.disabled = !hasTracks || isPlaying;
+    emptyState.style.display = hasTracks ? 'none' : 'block';
+  }
+
+  // Fast Radix-2 FFT for natural RGB spectrogram extraction
+  function computeFFT(real, imag) {
+    const n = real.length;
+    let j = 0;
+    for (let i = 0; i < n; i++) {
+      if (i < j) {
+        [real[i], real[j]] = [real[j], real[i]];
+        [imag[i], imag[j]] = [imag[j], imag[i]];
+      }
+      let m = n >> 1;
+      while (m >= 1 && j >= m) {
+        j -= m;
+        m >>= 1;
+      }
+      j += m;
+    }
+    for (let size = 2; size <= n; size <<= 1) {
+      const half = size >> 1;
+      const step = -2 * Math.PI / size;
+      for (let i = 0; i < n; i += size) {
+        for (let k = 0; k < half; k++) {
+          const angle = k * step;
+          const cos = Math.cos(angle);
+          const sin = Math.sin(angle);
+          const idx1 = i + k;
+          const idx2 = idx1 + half;
+          const tReal = cos * real[idx2] - sin * imag[idx2];
+          const tImag = sin * real[idx2] + cos * imag[idx2];
+          real[idx2] = real[idx1] - tReal;
+          imag[idx2] = imag[idx1] - tImag;
+          real[idx1] += tReal;
+          imag[idx1] += tImag;
+        }
+      }
+    }
+  }
+
+  // Precompute natural RGB spectrogram image buffer on load
+  function generateSpectrogramBitmap(audioBuffer, width = 1280, height = 185) {
+    const offscreen = document.createElement('canvas');
+    offscreen.width = width;
+    offscreen.height = height;
+    const ctx = offscreen.getContext('2d');
+    ctx.fillStyle = '#07080a';
+    ctx.fillRect(0, 0, width, height);
+
+    const channelData = audioBuffer.getChannelData(0);
+    const sampleRate = audioBuffer.sampleRate;
+    const fftSize = 1024;
+    const halfBins = fftSize >> 1;
+    const totalSamples = channelData.length;
+    const stepSamples = Math.max(1, Math.floor((totalSamples - fftSize) / width));
+
+    const hann = new Float32Array(fftSize);
+    for (let i = 0; i < fftSize; i++) {
+      hann[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (fftSize - 1)));
+    }
+
+    const bassCutoffBin = Math.max(2, Math.floor((250 / (sampleRate / 2)) * halfBins));
+    const midCutoffBin = Math.max(bassCutoffBin + 2, Math.floor((2500 / (sampleRate / 2)) * halfBins));
+
+    const real = new Float32Array(fftSize);
+    const imag = new Float32Array(fftSize);
+
+    for (let x = 0; x < width; x++) {
+      const start = Math.min(totalSamples - fftSize, x * stepSamples);
+      if (start < 0) break;
+
+      for (let i = 0; i < fftSize; i++) {
+        real[i] = channelData[start + i] * hann[i];
+        imag[i] = 0;
+      }
+      computeFFT(real, imag);
+
+      let bassSum = 0, midSum = 0, highSum = 0;
+      let bassCount = 0, midCount = 0, highCount = 0;
+
+      for (let b = 1; b < halfBins; b++) {
+        const mag = Math.sqrt(real[b] * real[b] + imag[b] * imag[b]) / fftSize;
+        const db = Math.max(0, Math.min(1, (20 * Math.log10(mag + 1e-7) + 85) / 75));
+        if (b <= bassCutoffBin) {
+          bassSum += db;
+          bassCount++;
+        } else if (b <= midCutoffBin) {
+          midSum += db;
+          midCount++;
+        } else {
+          highSum += db;
+          highCount++;
+        }
+      }
+
+      const rVal = Math.min(255, Math.round((bassCount ? bassSum / bassCount : 0) * 290));
+      const gVal = Math.min(255, Math.round((midCount ? midSum / midCount : 0) * 320));
+      const bVal = Math.min(255, Math.round((highCount ? highSum / highCount : 0) * 380));
+
+      for (let y = 0; y < height; y++) {
+        const normFreq = 1 - y / height;
+        const bin = Math.max(1, Math.min(halfBins - 1, Math.floor(Math.pow(normFreq, 1.6) * halfBins)));
+        const mag = Math.sqrt(real[bin] * real[bin] + imag[bin] * imag[bin]) / fftSize;
+        const intensity = Math.max(0, Math.min(1, (20 * Math.log10(mag + 1e-7) + 85) / 70));
+
+        let r = 0, g = 0, b = 0;
+        if (bin <= bassCutoffBin) {
+          r = Math.round(intensity * 255);
+          g = Math.round(intensity * 35);
+        } else if (bin <= midCutoffBin) {
+          g = Math.round(intensity * 255);
+          r = Math.round(intensity * 30);
+        } else {
+          b = Math.round(intensity * 255);
+          g = Math.round(intensity * 55);
+        }
+
+        if (y > height - 18) {
+          r = Math.max(r, Math.round(rVal * 0.85));
+          g = Math.max(g, Math.round(gVal * 0.85));
+          b = Math.max(b, Math.round(bVal * 0.85));
+        }
+
+        if (r > 4 || g > 4 || b > 4) {
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          ctx.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+    return offscreen;
+  }
+
+  function getInterpolatedValue(waypoints, baseValue, t) {
+    if (!waypoints || waypoints.length === 0) return baseValue;
+    const sorted = [...waypoints].sort((a, b) => a.t - b.t);
+    if (t <= sorted[0].t) return sorted[0].v;
+    if (t >= sorted[sorted.length - 1].t) return sorted[sorted.length - 1].v;
+    for (let i = 0; i < sorted.length - 1; i++) {
+      const p0 = sorted[i];
+      const p1 = sorted[i + 1];
+      if (t >= p0.t && t <= p1.t) {
+        const span = p1.t - p0.t;
+        if (span <= 1e-6) return p0.v;
+        const alpha = (t - p0.t) / span;
+        return p0.v + (p1.v - p0.v) * alpha;
+      }
+    }
+    return baseValue;
+  }
+
+  function valueToCanvasY(val, min, max, h, pad) {
+    return h - ((val - min) / (max - min)) * (h - pad * 2) - pad;
+  }
+
+  function canvasYToValue(y, min, max, h, pad) {
+    const norm = Math.max(0, Math.min(1, (h - pad - y) / (h - pad * 2)));
+    return min + norm * (max - min);
+  }
+
+  function findWaypointAtPixel(track, clientX, clientY, radiusPx = 12) {
+    const rect = track.canvas.getBoundingClientRect();
+    const mx = clientX - rect.left;
+    const my = clientY - rect.top;
+    const w = rect.width;
+    const h = rect.height;
+    const pad = 10;
+
+    let closest = null;
+    let bestDist = radiusPx;
+
+    Object.values(PARAM_META).forEach(pm => {
+      track.waypoints[pm.key].forEach(pt => {
+        const px = pt.t * w;
+        const py = valueToCanvasY(pt.v, pm.min, pm.max, h, pad);
+        const dist = Math.hypot(mx - px, my - py);
+        if (dist <= bestDist) {
+          bestDist = dist;
+          closest = { track, key: pm.key, pointObj: pt };
+        }
+      });
+    });
+
+    return closest;
+  }
+
+  function renderTrackOverlay(track, playheadNorm = null) {
+    const canvas = track.canvas;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(300, Math.floor(rect.width * dpr));
+    const h = Math.max(120, Math.floor(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, w, h);
+
+    if (track.specImage) {
+      ctx.drawImage(track.specImage, 0, 0, w, h);
+    }
+
+    const pad = 10 * dpr;
+    const series = [
+      { ...PARAM_META.volume, base: track.volume, pts: track.waypoints.volume },
+      { ...PARAM_META.speed,  base: track.speed,  pts: track.waypoints.speed },
+      { ...PARAM_META.pitch,  base: track.pitch,  pts: track.waypoints.pitch }
+    ];
+
+    series.forEach(s => {
+      const sorted = [...s.pts].sort((a, b) => a.t - b.t);
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 2 * dpr;
+      ctx.beginPath();
+
+      if (sorted.length === 0) {
+        const y = valueToCanvasY(s.base, s.min, s.max, h, pad);
+        ctx.setLineDash([5 * dpr, 5 * dpr]);
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        const firstY = valueToCanvasY(sorted[0].v, s.min, s.max, h, pad);
+        ctx.moveTo(0, firstY);
+        sorted.forEach(pt => {
+          const px = pt.t * w;
+          const py = valueToCanvasY(pt.v, s.min, s.max, h, pad);
+          ctx.lineTo(px, py);
+        });
+        const lastY = valueToCanvasY(sorted[sorted.length - 1].v, s.min, s.max, h, pad);
+        ctx.lineTo(w, lastY);
+        ctx.stroke();
+
+        sorted.forEach(pt => {
+          const px = pt.t * w;
+          const py = valueToCanvasY(pt.v, s.min, s.max, h, pad);
+          const isActive = (dragState && dragState.pointObj === pt) || (hoveredState && hoveredState.pointObj === pt);
+          const radius = (isActive ? 7.5 : 5.5) * dpr;
+
+          if (isActive) {
+            ctx.fillStyle = 'rgba(255,255,255,0.28)';
+            ctx.beginPath();
+            ctx.arc(px, py, 11 * dpr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(px, py, radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = isActive ? '#ffffff' : '#07080a';
+          ctx.lineWidth = (isActive ? 2 : 1.5) * dpr;
+          ctx.stroke();
+
+          if (isActive) {
+            const labelText = `${s.label}: ${s.fmt(pt.v)} @ ${(pt.t * track.buffer.duration).toFixed(2)}s`;
+            ctx.font = `600 ${11 * dpr}px sans-serif`;
+            const tw = ctx.measureText(labelText).width;
+            const bx = Math.min(w - tw - 12 * dpr, Math.max(6 * dpr, px - tw / 2 - 4 * dpr));
+            const by = py < 28 * dpr ? py + 12 * dpr : py - 24 * dpr;
+            ctx.fillStyle = 'rgba(15, 17, 21, 0.9)';
+            ctx.fillRect(bx, by, tw + 8 * dpr, 16 * dpr);
+            ctx.fillStyle = s.color;
+            ctx.fillText(labelText, bx + 4 * dpr, by + 12 * dpr);
+          }
+        });
+      }
+    });
+
+    if (playheadNorm !== null && playheadNorm >= 0 && playheadNorm <= 1) {
+      const px = playheadNorm * w;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2 * dpr;
+      ctx.beginPath();
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px, h);
+      ctx.stroke();
+    }
+  }
+
+  function createTrackUI(track) {
+    const card = document.createElement('div');
+    card.className = 'track-card';
+    card.innerHTML = `
+      <div class="track-header">
+        <div class="track-title">
+          <span>${track.name}</span>
+          <span class="badge">${track.buffer.duration.toFixed(2)}s &bull; ${track.buffer.sampleRate} Hz</span>
+        </div>
+        <button class="danger remove-btn">Delete Track</button>
+      </div>
+      <div class="mod-bar">
+        <div class="mod-item">
+          <div class="mod-label-row">
+            <strong><i class="dot" style="background:var(--vol-color)"></i>Volume</strong>
+            <span class="vol-val">${track.volume}</span>
+          </div>
+          <input type="range" class="vol-slider" min="0" max="100" step="1" value="${track.volume}">
+        </div>
+        <div class="mod-item">
+          <div class="mod-label-row">
+            <strong><i class="dot" style="background:var(--speed-color)"></i>Play Speed</strong>
+            <span class="speed-val">${track.speed.toFixed(2)}x</span>
+          </div>
+          <input type="range" class="speed-slider" min="0.2" max="3.0" step="0.05" value="${track.speed}">
+        </div>
+        <div class="mod-item">
+          <div class="mod-label-row">
+            <strong><i class="dot" style="background:var(--pitch-color)"></i>Pitch</strong>
+            <span class="pitch-val">${track.pitch.toFixed(2)}x</span>
+          </div>
+          <input type="range" class="pitch-slider" min="0.2" max="2.0" step="0.05" value="${track.pitch}">
+        </div>
+      </div>
+      <div class="spec-wrapper">
+        <canvas class="spec-canvas"></canvas>
+      </div>
+      <div class="spec-hint">
+        <span>Right-click spectrogram to add or remove waypoints &bull; Left-click &amp; drag any waypoint dot to move it in time and value.</span>
+        <span class="wp-count">Waypoints: 0 (V:0, S:0, P:0)</span>
+      </div>
+    `;
+
+    const volSlider = card.querySelector('.vol-slider');
+    const speedSlider = card.querySelector('.speed-slider');
+    const pitchSlider = card.querySelector('.pitch-slider');
+    const volVal = card.querySelector('.vol-val');
+    const speedVal = card.querySelector('.speed-val');
+    const pitchVal = card.querySelector('.pitch-val');
+    const canvas = card.querySelector('.spec-canvas');
+    const wpCount = card.querySelector('.wp-count');
+    const removeBtn = card.querySelector('.remove-btn');
+
+    track.canvas = canvas;
+    track.updateWpCount = () => {
+      const total = track.waypoints.volume.length + track.waypoints.speed.length + track.waypoints.pitch.length;
+      wpCount.textContent = `Waypoints: ${total} (V:${track.waypoints.volume.length}, S:${track.waypoints.speed.length}, P:${track.waypoints.pitch.length})`;
+    };
+
+    volSlider.addEventListener('input', () => {
+      track.volume = parseFloat(volSlider.value);
+      volVal.textContent = track.volume;
+      renderTrackOverlay(track);
+    });
+    speedSlider.addEventListener('input', () => {
+      track.speed = parseFloat(speedSlider.value);
+      speedVal.textContent = track.speed.toFixed(2) + 'x';
+      renderTrackOverlay(track);
+    });
+    pitchSlider.addEventListener('input', () => {
+      track.pitch = parseFloat(pitchSlider.value);
+      pitchVal.textContent = track.pitch.toFixed(2) + 'x';
+      renderTrackOverlay(track);
+    });
+
+    removeBtn.addEventListener('click', () => {
+      tracks = tracks.filter(t => t.id !== track.id);
+      card.remove();
+      updateGlobalButtons();
+    });
+
+    // Left-click drag waypoints
+    canvas.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      const hit = findWaypointAtPixel(track, e.clientX, e.clientY, 14);
+      if (hit) {
+        dragState = hit;
+        canvas.style.cursor = 'grabbing';
+        renderTrackOverlay(track);
+      }
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (dragState && dragState.track === track) return;
+      const hit = findWaypointAtPixel(track, e.clientX, e.clientY, 14);
+      const prevHovered = hoveredState ? hoveredState.pointObj : null;
+      hoveredState = hit;
+      const nextHovered = hoveredState ? hoveredState.pointObj : null;
+      canvas.style.cursor = hit ? 'grab' : 'crosshair';
+      if (prevHovered !== nextHovered) {
+        renderTrackOverlay(track);
+      }
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      if (!dragState && hoveredState && hoveredState.track === track) {
+        hoveredState = null;
+        renderTrackOverlay(track);
+      }
+    });
+
+    // Right-click context menu to add or remove waypoints
+    canvas.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const normT = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const clickY = e.clientY - rect.top;
+      const directHit = findWaypointAtPixel(track, e.clientX, e.clientY, 16);
+      showWaypointMenu(e.clientX, e.clientY, track, normT, clickY, rect.height, directHit);
+    });
+
+    tracksContainer.appendChild(card);
+    requestAnimationFrame(() => renderTrackOverlay(track));
+  }
+
+  // Global mousemove & mouseup for smooth waypoint dragging even outside canvas bounds
+  window.addEventListener('mousemove', (e) => {
+    if (!dragState) return;
+    const { track, key, pointObj } = dragState;
+    const rect = track.canvas.getBoundingClientRect();
+    const pm = PARAM_META[key];
+    const normT = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const localY = e.clientY - rect.top;
+    const val = canvasYToValue(localY, pm.min, pm.max, rect.height, 10);
+
+    pointObj.t = normT;
+    pointObj.v = val;
+    renderTrackOverlay(track);
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (dragState) {
+      const { track } = dragState;
+      dragState = null;
+      track.canvas.style.cursor = 'crosshair';
+      renderTrackOverlay(track);
+    }
+  });
+
+  function showWaypointMenu(clientX, clientY, track, normT, clickY, canvasHeight, directHit) {
+    const timeSec = (normT * track.buffer.duration).toFixed(2);
+    contextMenu.innerHTML = '';
+
+    // Collect direct hit + any waypoints near that timestamp
+    const removable = [];
+    const seen = new Set();
+
+    if (directHit) {
+      removable.push({ pm: PARAM_META[directHit.key], pt: directHit.pointObj });
+      seen.add(directHit.pointObj);
+    }
+
+    const hitThreshold = 0.025;
+    Object.values(PARAM_META).forEach(pm => {
+      track.waypoints[pm.key].forEach(pt => {
+        if (!seen.has(pt) && Math.abs(pt.t - normT) <= hitThreshold) {
+          removable.push({ pm, pt });
+          seen.add(pt);
+        }
+      });
+    });
+
+    if (removable.length > 0) {
+      removable.forEach(item => {
+        const delBtn = document.createElement('button');
+        delBtn.innerHTML = `<i class="dot" style="background:${item.pm.color}"></i>Remove ${item.pm.label} @ ${(item.pt.t * track.buffer.duration).toFixed(2)}s (${item.pm.fmt(item.pt.v)})`;
+        delBtn.onclick = () => {
+          track.waypoints[item.pm.key] = track.waypoints[item.pm.key].filter(p => p !== item.pt);
+          track.updateWpCount();
+          renderTrackOverlay(track);
+          contextMenu.style.display = 'none';
+        };
+        contextMenu.appendChild(delBtn);
+      });
+      const hr = document.createElement('hr');
+      contextMenu.appendChild(hr);
+    }
+
+    Object.values(PARAM_META).forEach(pm => {
+      const clickMappedVal = canvasYToValue(clickY, pm.min, pm.max, canvasHeight, 10);
+      const addBtn = document.createElement('button');
+      addBtn.innerHTML = `<i class="dot" style="background:${pm.color}"></i>Add ${pm.label} @ ${timeSec}s (${pm.fmt(clickMappedVal)})`;
+      addBtn.onclick = () => {
+        track.waypoints[pm.key].push({ t: normT, v: clickMappedVal });
+        track.updateWpCount();
+        renderTrackOverlay(track);
+        contextMenu.style.display = 'none';
+      };
+      contextMenu.appendChild(addBtn);
+    });
+
+    contextMenu.style.display = 'block';
+    const menuW = 265;
+    const menuH = 210;
+    const left = Math.min(window.innerWidth - menuW - 10, clientX);
+    const top = Math.min(window.innerHeight - menuH - 10, clientY);
+    contextMenu.style.left = left + 'px';
+    contextMenu.style.top = top + 'px';
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!contextMenu.contains(e.target)) {
+      contextMenu.style.display = 'none';
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    tracks.forEach(t => renderTrackOverlay(t));
+  });
+
+  // Preload & decode audio files immediately upon selection
+  fileInput.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const ctx = ensureAudioContext();
+
+    for (const file of files) {
+      setStatus(`Preloading & decoding "${file.name}"...`);
+      try {
+        const arrayBuf = await file.arrayBuffer();
+        const audioBuffer = await ctx.decodeAudioData(arrayBuf);
+        const specImage = generateSpectrogramBitmap(audioBuffer);
+        const track = {
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+          name: file.name,
+          buffer: audioBuffer,
+          specImage,
+          volume: 85,
+          speed: 1.0,
+          pitch: 1.0,
+          waypoints: { volume: [], speed: [], pitch: [] },
+          canvas: null,
+          updateWpCount: () => {}
+        };
+        tracks.push(track);
+        createTrackUI(track);
+      } catch (err) {
+        alert(`Could not decode "${file.name}": ${err.message}`);
+      }
+    }
+
+    fileInput.value = '';
+    updateGlobalButtons();
+    setStatus(`Loaded ${tracks.length} track(s). Ready to mix.`);
+  });
+
+  // Render a single track with time-varying speed, pitch, and volume automation into a stereo AudioBuffer
+  function renderTweenedTrackBuffer(track, targetSampleRate) {
+    const src = track.buffer;
+    const srcLen = src.length;
+    const srcDur = src.duration;
+    const numChannels = src.numberOfChannels;
+
+    const steps = 1200;
+    const dtSrc = srcDur / steps;
+    let totalOutDur = 0;
+    const timeMap = [];
+
+    for (let i = 0; i <= steps; i++) {
+      const norm = i / steps;
+      const spd = getInterpolatedValue(track.waypoints.speed, track.speed, norm);
+      const pch = getInterpolatedValue(track.waypoints.pitch, track.pitch, norm);
+      const rate = Math.max(0.05, spd * pch);
+      timeMap.push({ outTime: totalOutDur, srcNorm: norm });
+      if (i < steps) {
+        totalOutDur += dtSrc / rate;
+      }
+    }
+
+    const outFrames = Math.max(1, Math.ceil(totalOutDur * targetSampleRate));
+    const outBuf = new AudioBuffer({
+      numberOfChannels: 2,
+      length: outFrames,
+      sampleRate: targetSampleRate
+    });
+
+    const outL = outBuf.getChannelData(0);
+    const outR = outBuf.getChannelData(1);
+    const inL = src.getChannelData(0);
+    const inR = numChannels > 1 ? src.getChannelData(1) : inL;
+
+    let mapIdx = 0;
+    for (let n = 0; n < outFrames; n++) {
+      const outT = n / targetSampleRate;
+      while (mapIdx < timeMap.length - 2 && timeMap[mapIdx + 1].outTime < outT) {
+        mapIdx++;
+      }
+      const p0 = timeMap[mapIdx];
+      const p1 = timeMap[mapIdx + 1];
+      const span = p1.outTime - p0.outTime;
+      const alpha = span > 1e-9 ? Math.max(0, Math.min(1, (outT - p0.outTime) / span)) : 0;
+      const srcNorm = p0.srcNorm + (p1.srcNorm - p0.srcNorm) * alpha;
+
+      const vol = getInterpolatedValue(track.waypoints.volume, track.volume, srcNorm) / 100;
+      const exactSample = srcNorm * (srcLen - 1);
+      const idx0 = Math.floor(exactSample);
+      const idx1 = Math.min(srcLen - 1, idx0 + 1);
+      const frac = exactSample - idx0;
+
+      outL[n] = (inL[idx0] + (inL[idx1] - inL[idx0]) * frac) * vol;
+      outR[n] = (inR[idx0] + (inR[idx1] - inR[idx0]) * frac) * vol;
+    }
+
+    return { buffer: outBuf, duration: totalOutDur, timeMap };
+  }
+
+  function buildCombinedMixBuffer(sampleRate) {
+    const renderedTracks = tracks.map(t => ({
+      track: t,
+      rendered: renderTweenedTrackBuffer(t, sampleRate)
+    }));
+
+    const maxFrames = Math.max(...renderedTracks.map(r => r.rendered.buffer.length));
+    const mixBuffer = new AudioBuffer({
+      numberOfChannels: 2,
+      length: maxFrames,
+      sampleRate
+    });
+
+    const mixL = mixBuffer.getChannelData(0);
+    const mixR = mixBuffer.getChannelData(1);
+
+    renderedTracks.forEach(({ rendered }) => {
+      const l = rendered.buffer.getChannelData(0);
+      const r = rendered.buffer.getChannelData(1);
+      for (let i = 0; i < rendered.buffer.length; i++) {
+        mixL[i] += l[i];
+        mixR[i] += r[i];
+      }
+    });
+
+    // Soft-clip limiter so overlapping tracks never distort
+    for (let i = 0; i < maxFrames; i++) {
+      mixL[i] = Math.tanh(mixL[i]);
+      mixR[i] = Math.tanh(mixR[i]);
+    }
+
+    return { mixBuffer, renderedTracks };
+  }
+
+  // Direct MP3 encoding via lamejs (192 kbps stereo)
+  async function encodeMp3Blob(audioBuffer, onProgress) {
+    if (typeof lamejs === 'undefined') {
+      throw new Error('MP3 encoder library failed to load. Check internet connection for CDN script.');
+    }
+
+    const numChannels = 2;
+    const sampleRate = audioBuffer.sampleRate;
+    const kbps = 192;
+    const mp3encoder = new lamejs.Mp3Encoder(numChannels, sampleRate, kbps);
+    const leftF32 = audioBuffer.getChannelData(0);
+    const rightF32 = audioBuffer.getChannelData(1);
+    const totalSamples = leftF32.length;
+
+    const leftI16 = new Int16Array(totalSamples);
+    const rightI16 = new Int16Array(totalSamples);
+    for (let i = 0; i < totalSamples; i++) {
+      const sL = Math.max(-1, Math.min(1, leftF32[i]));
+      const sR = Math.max(-1, Math.min(1, rightF32[i]));
+      leftI16[i] = sL < 0 ? sL * 0x8000 : sL * 0x7fff;
+      rightI16[i] = sR < 0 ? sR * 0x8000 : sR * 0x7fff;
+    }
+
+    const mp3Data = [];
+    const blockSize = 1152;
+    let processed = 0;
+
+    for (let i = 0; i < totalSamples; i += blockSize) {
+      const leftChunk = leftI16.subarray(i, i + blockSize);
+      const rightChunk = rightI16.subarray(i, i + blockSize);
+      const mp3buf = mp3encoder.encodeBuffer(leftChunk, rightChunk);
+      if (mp3buf.length > 0) {
+        mp3Data.push(mp3buf);
+      }
+      processed += blockSize;
+      if (processed % (blockSize * 80) === 0) {
+        if (onProgress) onProgress(Math.min(99, Math.round((i / totalSamples) * 100)));
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+
+    const endBuf = mp3encoder.flush();
+    if (endBuf.length > 0) {
+      mp3Data.push(endBuf);
+    }
+
+    return new Blob(mp3Data, { type: 'audio/mp3' });
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+
+  function stopPlayback() {
+    realtimeAbort = true;
+    activeNodes.forEach(node => {
+      try { node.stop(); } catch (_) {}
+      try { node.disconnect(); } catch (_) {}
+    });
+    activeNodes = [];
+    if (animFrameId) {
+      cancelAnimationFrame(animFrameId);
+      animFrameId = null;
+    }
+    isPlaying = false;
+    tracks.forEach(t => renderTrackOverlay(t, null));
+    updateGlobalButtons();
+  }
+
+  async function playCombinedMix(saveMp3AfterRealtime = false) {
+    if (!tracks.length) return;
+    stopPlayback();
+    realtimeAbort = false;
+    const ctx = ensureAudioContext();
+    setStatus(saveMp3AfterRealtime ? 'Playing & capturing mix in realtime for MP3 export...' : 'Playing combined tweened mix...');
+
+    const { mixBuffer, renderedTracks } = buildCombinedMixBuffer(ctx.sampleRate);
+    const maxDuration = mixBuffer.duration;
+
+    isPlaying = true;
+    updateGlobalButtons();
+    playStartTime = ctx.currentTime;
+
+    renderedTracks.forEach(({ rendered }) => {
+      const source = ctx.createBufferSource();
+      source.buffer = rendered.buffer;
+      source.connect(ctx.destination);
+      source.start(playStartTime);
+      activeNodes.push(source);
+    });
+
+    function tick() {
+      if (!isPlaying) return;
+      const elapsed = ctx.currentTime - playStartTime;
+      timeReadout.textContent = `${Math.min(elapsed, maxDuration).toFixed(2)}s / ${maxDuration.toFixed(2)}s`;
+
+      renderedTracks.forEach(({ track, rendered }) => {
+        if (elapsed <= rendered.duration) {
+          const tm = rendered.timeMap;
+          let i = 0;
+          while (i < tm.length - 2 && tm[i + 1].outTime < elapsed) i++;
+          const span = tm[i + 1].outTime - tm[i].outTime;
+          const alpha = span > 1e-9 ? (elapsed - tm[i].outTime) / span : 0;
+          const norm = tm[i].srcNorm + (tm[i + 1].srcNorm - tm[i].srcNorm) * alpha;
+          renderTrackOverlay(track, norm);
+        } else {
+          renderTrackOverlay(track, null);
+        }
+      });
+
+      if (elapsed >= maxDuration) {
+        const wasAborted = realtimeAbort;
+        stopPlayback();
+        if (!wasAborted && saveMp3AfterRealtime) {
+          finishMp3Save(mixBuffer, 'combined-mix-realtime.mp3');
+        } else if (!wasAborted) {
+          setStatus('Playback finished.');
+        }
+      } else {
+        animFrameId = requestAnimationFrame(tick);
+      }
+    }
+
+    animFrameId = requestAnimationFrame(tick);
+  }
+
+  async function finishMp3Save(mixBuffer, filename) {
+    try {
+      setStatus('Encoding combined mix to MP3 (0%)...');
+      const mp3Blob = await encodeMp3Blob(mixBuffer, pct => {
+        setStatus(`Encoding combined mix to MP3 (${pct}%)...`);
+      });
+      triggerDownload(mp3Blob, filename);
+      setStatus(`Saved ${filename} (${(mp3Blob.size / 1024).toFixed(1)} KB)!`);
+    } catch (err) {
+      alert(err.message);
+      setStatus('MP3 encoding failed.');
+    }
+  }
+
+  async function exportFastMp3() {
+    if (!tracks.length) return;
+    const ctx = ensureAudioContext();
+    setStatus('Mixing tracks offline at maximum speed...');
+    await new Promise(r => setTimeout(r, 30));
+
+    const { mixBuffer } = buildCombinedMixBuffer(ctx.sampleRate);
+    await finishMp3Save(mixBuffer, 'combined-mix-fast.mp3');
+  }
+
+  playAllBtn.addEventListener('click', () => playCombinedMix(false));
+  stopAllBtn.addEventListener('click', () => {
+    stopPlayback();
+    setStatus('Stopped.');
+  });
+  exportFastBtn.addEventListener('click', exportFastMp3);
+  exportRealtimeBtn.addEventListener('click', () => playCombinedMix(true));
+})();
+</script>
+</body>
+</html>

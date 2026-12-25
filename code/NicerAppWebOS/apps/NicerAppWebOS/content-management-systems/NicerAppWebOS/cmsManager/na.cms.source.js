@@ -640,6 +640,8 @@ debugger;
                 //if (t.id=='siteContent') {
         //debugger;
                     $('#siteContent .vividDialogContent').css({overflow:''});
+                    na.d.s.visibleDivs.push ('#siteContent');
+                    na.desktop.resize();
                     //alert ('onres');
                     na.m.waitForCondition('na.cms.onresize() : tree node selected and rich text editor (tinymce) ready?',
                         function () {
@@ -658,7 +660,8 @@ debugger;
                                 && tinymce.ready
                                 && $('#tinymce1')[0]
                             );
-                            //debugger;
+                            if (r) r = true;
+                            debugger;
                             return r;
                         },
                         function () {

@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browser Audio Mixer + Spectrograms</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #1a1d24;
+      --surface2: #242830;
+      --border: #2e333d;
+      --text: #e8eaed;
+      --muted: #9aa0a6;
+      --accent: #7c9cff;
+      --accent-hover: #9bb0ff;
+      --danger: #ff6b6b;
+      --success: #51cf66;
+      --curve: #ffcc66;
+      --curve-handle: #fff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 0.3rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .panel-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* Transport */
+    .transport {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 1rem;
+      font-weight: 600;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn-primary { background: var(--accent); color: #0f1115; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #2c313b; }
+
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #ff5252; }
+
+    .btn-success { background: var(--success); color: #0f1115; }
+
+    .status {
+      margin-left: auto;
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.live { background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .dot.rec  { background: var(--danger);  box-shadow: 0 0 8px var(--danger); animation: pulse 1s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Master */
+    .master-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.4rem;
+      align-items: center;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      min-width: 130px;
+    }
+
+    .control-group label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 3px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 15px; height: 15px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid #fff;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 15px; height: 15px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      border: 2px solid #fff;
+    }
+
+    .value-display {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    /* Tracks */
+    .tracks {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .track {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .track-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      align-items: center;
+    }
+
+    .track-info {
+      min-width: 160px;
+      flex-shrink: 0;
+    }
+
+    .track-label {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .track-file {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+    }
+
+    .file-btn-wrap {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+      margin-top: 0.25rem;
+    }
+
+    .file-btn-wrap input[type="file"] {
+      position: absolute;
+      left: 0; top: 0;
+      opacity: 0;
+      width: 100%; height: 100%;
+      cursor: pointer;
+    }
+
+    .file-btn {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      padding: 0.35rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      pointer-events: none;
+    }
+
+    .track.loaded .file-btn {
+      border-style: solid;
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .track-sliders {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      flex: 1;
+      align-items: flex-end;
+    }
+
+    .track-sliders .control-group {
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .mute-btn {
+      padding: 0.35rem 0.65rem;
+      font-size: 0.78rem;
+      min-width: 58px;
+    }
+
+    .mute-btn.active {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* Spectrogram + curve canvas area */
+    .spec-wrap {
+      position: relative;
+      width: 100%;
+      height: 140px;
+      background: #0a0c10;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: none; /* shown when loaded */
+    }
+
+    .track.loaded .spec-wrap {
+      display: block;
+    }
+
+    .spec-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .spec-hint {
+      position: absolute;
+      bottom: 4px;
+      left: 8px;
+      font-size: 0.68rem;
+      color: rgba(255,255,255,0.45);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .spec-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10,12,16,0.85);
+      color: var(--muted);
+      font-size: 0.85rem;
+      z-index: 2;
+    }
+
+    /* Recording */
+    .rec-info {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .download-area {
+      margin-top: 0.85rem;
+      display: none;
+    }
+
+    .download-area.visible { display: block; }
+
+    a.download-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--success);
+      color: #0f1115;
+      text-decoration: none;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    a.download-link:hover { filter: brightness(1.08); }
+
+    footer {
+      text-align: center;
+      margin-top: 1.75rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.45rem;
+    }
+
+    .curve-legend {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    .curve-legend span::before {
+      content: "";
+      display: inline-block;
+      width: 12px;
+      height: 3px;
+      background: var(--curve);
+      margin-right: 5px;
+      vertical-align: middle;
+      border-radius: 1px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Browser Audio Mixer + Spectrograms</h1>
+      <p>Up to 5 tracks · spectrogram + draggable volume envelope · record the mix</p>
+    </header>
+
+    <!-- Transport -->
+    <div class="panel">
+      <div class="panel-title">Transport</div>
+      <div class="transport">
+        <button id="btnPlay" class="btn-primary" disabled>▶ Play</button>
+        <button id="btnPause" class="btn-secondary" disabled>⏸ Pause</button>
+        <button id="btnStop" class="btn-secondary" disabled>⏹ Stop</button>
+        <button id="btnRecord" class="btn-danger" disabled>● Record</button>
+        <button id="btnStopRec" class="btn-secondary" disabled>⏹ Stop Rec</button>
+        <div class="status">
+          <span id="statusDot" class="dot"></span>
+          <span id="statusText">Idle – load some tracks</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Master -->
+    <div class="panel">
+      <div class="panel-title">Master</div>
+      <div class="master-row">
+        <div class="control-group" style="flex:1; max-width:260px;">
+          <label>Master Volume <span id="masterVolVal" class="value-display">100%</span></label>
+          <input type="range" id="masterVol" min="0" max="150" value="100" />
+        </div>
+        <div class="control-group">
+          <label>&nbsp;</label>
+          <button id="btnClearAll" class="btn-secondary">Clear all tracks</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tracks -->
+    <div class="panel">
+      <div class="panel-title">Tracks (1–5)</div>
+      <div class="tracks" id="tracksContainer"></div>
+      <div class="curve-legend">
+        <span>Yellow line = volume envelope (drag points, double-click empty area to add, right-click point to delete)</span>
+      </div>
+      <p class="hint">Spectrogram: darker = quieter, brighter = louder. Bass at bottom, highs at top. Speed still changes pitch.</p>
+    </div>
+
+    <!-- Recording -->
+    <div class="panel">
+      <div class="panel-title">Recording</div>
+      <p class="rec-info" id="recInfo">No recording yet. Press ● Record while playing (or just press Record – it starts playback).</p>
+      <div class="download-area" id="downloadArea">
+        <a id="downloadLink" class="download-link" href="#" download="mix.webm">⬇ Download mix.webm</a>
+        <p class="hint" style="margin-top:0.55rem;">
+          Output is WebM (Opus). Convert to MP3 with any free tool or ffmpeg if needed.
+        </p>
+      </div>
+    </div>
+
+    <footer>
+      Pure client-side · Web Audio API + Canvas spectrogram · works offline after first load
+    </footer>
+  </div>
+
+  <script>
+    // ============================================================
+    //  Configuration
+    // ============================================================
+    const MAX_TRACKS = 5;
+    const FFT_SIZE = 2048;          // window size for spectrogram
+    const HOP = 512;                // hop size
+    const MAX_FRAMES = 400;         // max time columns drawn (performance)
+    const FREQ_BINS = 128;          // vertical resolution
+    const HANDLE_RADIUS = 7;        // hit area for curve points
+
+    // ============================================================
+    //  State
+    // ============================================================
+    let audioCtx = null;
+    let masterGain = null;
+    let destNode = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isPlaying = false;
+    let isRecording = false;
+    let animFrameId = null;
+
+    /** @type {Track[]} */
+    const tracks = [];
+
+    /**
+     * @typedef {Object} Track
+     * @property {number} id
+     * @property {HTMLAudioElement|null} audio
+     * @property {MediaElementAudioSourceNode|null} source
+     * @property {GainNode|null} gain
+     * @property {string|null} fileName
+     * @property {boolean} muted
+     * @property {number} vol          // static slider volume (0-1.5)
+     * @property {number} rate
+     * @property {AudioBuffer|null} buffer
+     * @property {Float32Array|null} specData  // flattened magnitudes [frames * FREQ_BINS]
+     * @property {number} specFrames
+     * @property {number} duration
+     * @property {{t:number, v:number}[]} points  // volume envelope 0..1 time, 0..1 value
+     * @property {HTMLCanvasElement|null} canvas
+     * @property {CanvasRenderingContext2D|null} ctx
+     * @property {number|null} dragIndex
+     */
+
+    // ============================================================
+    //  DOM helpers
+    // ============================================================
+    const $ = (sel) => document.querySelector(sel);
+    const statusDot = $("#statusDot");
+    const statusText = $("#statusText");
+
+    function setStatus(text, mode = "idle") {
+      statusText.textContent = text;
+      statusDot.className = "dot" + (mode === "live" ? " live" : mode === "rec" ? " rec" : "");
+    }
+
+    function updateTransportButtons() {
+      const hasTracks = tracks.some(t => t.audio && t.audio.src);
+      $("#btnPlay").disabled = !hasTracks || isPlaying;
+      $("#btnPause").disabled = !hasTracks || !isPlaying;
+      $("#btnStop").disabled = !hasTracks;
+      $("#btnRecord").disabled = !hasTracks || isRecording;
+      $("#btnStopRec").disabled = !isRecording;
+    }
+
+    // ============================================================
+    //  Audio graph
+    // ============================================================
+    function ensureContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 1;
+        destNode = audioCtx.createMediaStreamDestination();
+        masterGain.connect(audioCtx.destination);
+        masterGain.connect(destNode);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    // ============================================================
+    //  Spectrogram computation (offline)
+    // ============================================================
+    function computeSpectrogram(buffer) {
+      return new Promise((resolve) => {
+        // Run in a timeout so UI stays responsive
+        setTimeout(() => {
+          const channel = buffer.getChannelData(0); // mono mix for simplicity
+          const sampleRate = buffer.sampleRate;
+          const duration = buffer.duration;
+
+          // Decide number of frames
+          const totalHops = Math.floor((channel.length - FFT_SIZE) / HOP) + 1;
+          const frames = Math.min(totalHops, MAX_FRAMES);
+          const hopActual = totalHops > MAX_FRAMES
+            ? Math.floor((channel.length - FFT_SIZE) / (MAX_FRAMES - 1))
+            : HOP;
+
+          const data = new Float32Array(frames * FREQ_BINS);
+          const window = new Float32Array(FFT_SIZE);
+          // Hann window
+          for (let i = 0; i < FFT_SIZE; i++) {
+            window[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (FFT_SIZE - 1)));
+          }
+
+          // Simple real FFT (radix-2) – we only need magnitudes of first half
+          // For speed we use a basic DFT on the lower bins we care about
+          // (full FFT would be better with a library, but pure JS keeps the file self-contained)
+
+          const nyquist = sampleRate / 2;
+          const binSize = sampleRate / FFT_SIZE;
+
+          for (let f = 0; f < frames; f++) {
+            const start = f * hopActual;
+            // Apply window
+            for (let i = 0; i < FFT_SIZE; i++) {
+              const idx = start + i;
+              window[i] = (idx < channel.length ? channel[idx] : 0) *
+                0.5 * (1 - Math.cos((2 * Math.PI * i) / (FFT_SIZE - 1)));
+            }
+
+            // Compute magnitude spectrum for FREQ_BINS (log-spaced-ish mapping)
+            for (let b = 0; b < FREQ_BINS; b++) {
+              // Map bin to frequency range 20 Hz – nyquist, roughly logarithmic feel
+              const t = b / (FREQ_BINS - 1);
+              const freq = 20 * Math.pow(nyquist / 20, t);
+              const k = Math.min(FFT_SIZE / 2 - 1, Math.round(freq / binSize));
+
+              // Goertzel-like single bin (good enough for visualisation)
+              let re = 0, im = 0;
+              const omega = (2 * Math.PI * k) / FFT_SIZE;
+              const cos = Math.cos(omega);
+              const sin = Math.sin(omega);
+              let coeff = 2 * cos;
+              let q0 = 0, q1 = 0, q2 = 0;
+              for (let n = 0; n < FFT_SIZE; n++) {
+                q0 = coeff * q1 - q2 + window[n];
+                q2 = q1;
+                q1 = q0;
+              }
+              re = q1 - q2 * cos;
+              im = q2 * sin;
+              const mag = Math.sqrt(re * re + im * im) / FFT_SIZE;
+              // dB-ish scale, clamp
+              const db = 20 * Math.log10(mag + 1e-8);
+              const norm = Math.max(0, Math.min(1, (db + 80) / 80)); // -80 dB → 0
+              data[f * FREQ_BINS + b] = norm;
+            }
+          }
+
+          resolve({ data, frames, duration });
+        }, 10);
+      });
+    }
+
+    // ============================================================
+    //  Drawing spectrogram + curve
+    // ============================================================
+    function drawTrack(track) {
+      if (!track.canvas || !track.ctx || !track.specData) return;
+
+      const canvas = track.canvas;
+      const ctx = track.ctx;
+      const w = canvas.width;
+      const h = canvas.height;
+      const frames = track.specFrames;
+      const data = track.specData;
+
+      // Clear
+      ctx.fillStyle = "#0a0c10";
+      ctx.fillRect(0, 0, w, h);
+
+      // Draw spectrogram (column by column)
+      const colW = w / frames;
+      const rowH = h / FREQ_BINS;
+
+      for (let f = 0; f < frames; f++) {
+        for (let b = 0; b < FREQ_BINS; b++) {
+          const v = data[f * FREQ_BINS + b];
+          // Color map: dark blue → cyan → yellow → white
+          const r = Math.min(255, Math.floor(v * 400));
+          const g = Math.min(255, Math.floor(v * 300));
+          const bl = Math.min(255, Math.floor(40 + v * 180));
+          ctx.fillStyle = `rgb(${r},${g},${bl})`;
+          // y inverted so bass is at bottom
+          const y = h - (b + 1) * rowH;
+          ctx.fillRect(f * colW, y, colW + 0.5, rowH + 0.5);
+        }
+      }
+
+      // Draw volume envelope curve
+      const pts = track.points;
+      if (pts.length > 0) {
+        ctx.strokeStyle = "rgba(255, 204, 102, 0.95)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const x = p.t * w;
+          const y = (1 - p.v) * h;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Handles
+        pts.forEach((p, i) => {
+          const x = p.t * w;
+          const y = (1 - p.v) * h;
+          ctx.beginPath();
+          ctx.arc(x, y, 5, 0, Math.PI * 2);
+          ctx.fillStyle = i === track.dragIndex ? "#fff" : "var(--curve-handle)";
+          ctx.fill();
+          ctx.strokeStyle = "#ffcc66";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+      }
+
+      // Playhead
+      if (isPlaying && track.audio && !track.audio.paused && track.duration > 0) {
+        const progress = track.audio.currentTime / track.duration;
+        const x = progress * w;
+        ctx.strokeStyle = "rgba(255,255,255,0.7)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+    }
+
+    function redrawAll() {
+      tracks.forEach(drawTrack);
+    }
+
+    // ============================================================
+    //  Envelope helpers
+    // ============================================================
+    function sampleEnvelope(points, t) {
+      if (!points || points.length === 0) return 1;
+      if (t <= points[0].t) return points[0].v;
+      if (t >= points[points.length - 1].t) return points[points.length - 1].v;
+
+      for (let i = 0; i < points.length - 1; i++) {
+        const a = points[i];
+        const b = points[i + 1];
+        if (t >= a.t && t <= b.t) {
+          const frac = (t - a.t) / (b.t - a.t || 1e-9);
+          return a.v + (b.v - a.v) * frac;
+        }
+      }
+      return 1;
+    }
+
+    function sortPoints(track) {
+      track.points.sort((a, b) => a.t - b.t);
+    }
+
+    // ============================================================
+    //  Canvas interaction (add / drag / delete points)
+    // ============================================================
+    function setupCanvasInteraction(track) {
+      const canvas = track.canvas;
+      if (!canvas) return;
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        return {
+          t: Math.max(0, Math.min(1, x)),
+          v: Math.max(0, Math.min(1, 1 - y))
+        };
+      };
+
+      const hitTest = (t, v) => {
+        const w = canvas.width;
+        const h = canvas.height;
+        for (let i = 0; i < track.points.length; i++) {
+          const p = track.points[i];
+          const dx = (p.t - t) * w;
+          const dy = (p.v - v) * h; // note: v already inverted in getPos
+          if (Math.sqrt(dx * dx + dy * dy) < HANDLE_RADIUS + 4) return i;
+        }
+        return -1;
+      };
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (!track.specData) return;
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        const pos = getPos(e);
+        const idx = hitTest(pos.t, pos.v);
+
+        if (idx >= 0) {
+          track.dragIndex = idx;
+        } else if (e.detail === 2) {
+          // double-click → add point
+          track.points.push({ t: pos.t, v: pos.v });
+          sortPoints(track);
+          track.dragIndex = track.points.findIndex(p => p.t === pos.t && p.v === pos.v);
+        }
+        drawTrack(track);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (track.dragIndex == null) return;
+        const pos = getPos(e);
+        const p = track.points[track.dragIndex];
+        // Keep first/last points pinned to edges? Optional – allow free for now
+        p.t = pos.t;
+        p.v = pos.v;
+        sortPoints(track);
+        // After sort the index may have changed
+        track.dragIndex = track.points.indexOf(p);
+        drawTrack(track);
+      });
+
+      canvas.addEventListener("pointerup", (e) => {
+        track.dragIndex = null;
+        drawTrack(track);
+      });
+
+      canvas.addEventListener("pointercancel", () => {
+        track.dragIndex = null;
+      });
+
+      // Right-click delete
+      canvas.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        if (!track.specData) return;
+        const pos = getPos(e);
+        const idx = hitTest(pos.t, pos.v);
+        if (idx >= 0 && track.points.length > 2) {
+          // keep at least start + end
+          track.points.splice(idx, 1);
+          drawTrack(track);
+        }
+      });
+    }
+
+    // ============================================================
+    //  Create track UI
+    // ============================================================
+    function createTrackUI(index) {
+      /** @type {Track} */
+      const track = {
+        id: index,
+        audio: null,
+        source: null,
+        gain: null,
+        fileName: null,
+        muted: false,
+        vol: 1,
+        rate: 1,
+        buffer: null,
+        specData: null,
+        specFrames: 0,
+        duration: 0,
+        points: [
+          { t: 0, v: 1 },
+          { t: 1, v: 1 }
+        ],
+        canvas: null,
+        ctx: null,
+        dragIndex: null
+      };
+      tracks.push(track);
+
+      const el = document.createElement("div");
+      el.className = "track";
+      el.dataset.id = index;
+      el.innerHTML = `
+        <div class="track-top">
+          <div class="track-info">
+            <div class="track-label">Track ${index + 1}</div>
+            <div class="track-file" id="fname-${index}">No file</div>
+            <div class="file-btn-wrap">
+              <div class="file-btn">Choose MP3…</div>
+              <input type="file" accept="audio/mpeg,audio/mp3,audio/*,.mp3" data-track="${index}" />
+            </div>
+          </div>
+          <div class="track-sliders">
+            <div class="control-group">
+              <label>Volume <span class="value-display" id="volval-${index}">100%</span></label>
+              <input type="range" min="0" max="150" value="100" data-vol="${index}" />
+            </div>
+            <div class="control-group">
+              <label>Speed <span class="value-display" id="rateval-${index}">1.00×</span></label>
+              <input type="range" min="25" max="200" value="100" data-rate="${index}" />
+            </div>
+            <button class="btn-secondary mute-btn" data-mute="${index}">Mute</button>
+          </div>
+        </div>
+        <div class="spec-wrap" id="specwrap-${index}">
+          <div class="spec-loading" id="specload-${index}" style="display:none;">Computing spectrogram…</div>
+          <canvas class="spec-canvas" id="spec-${index}"></canvas>
+          <div class="spec-hint">Bass ↑ Highs · Double-click add point · Drag move · Right-click delete</div>
+        </div>
+      `;
+      $("#tracksContainer").appendChild(el);
+
+      const canvas = el.querySelector(`#spec-${index}`);
+      // High-DPI
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = 900 * dpr;
+      canvas.height = 140 * dpr;
+      track.canvas = canvas;
+      track.ctx = canvas.getContext("2d");
+      track.ctx.scale(dpr, dpr);
+      // We will treat logical size as 900×140 for coordinates
+      canvas.style.width = "100%";
+      canvas.style.height = "140px";
+
+      setupCanvasInteraction(track);
+
+      // File input
+      el.querySelector('input[type="file"]').addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        await loadFile(index, file);
+      });
+
+      // Volume slider (static multiplier on top of envelope)
+      el.querySelector(`[data-vol="${index}"]`).addEventListener("input", (e) => {
+        const v = e.target.value / 100;
+        track.vol = v;
+        $("#volval-" + index).textContent = Math.round(v * 100) + "%";
+        applyGain(track);
+      });
+
+      // Rate
+      el.querySelector(`[data-rate="${index}"]`).addEventListener("input", (e) => {
+        const r = e.target.value / 100;
+        track.rate = r;
+        $("#rateval-" + index).textContent = r.toFixed(2) + "×";
+        if (track.audio) track.audio.playbackRate = r;
+      });
+
+      // Mute
+      el.querySelector(`[data-mute="${index}"]`).addEventListener("click", (e) => {
+        track.muted = !track.muted;
+        e.target.classList.toggle("active", track.muted);
+        e.target.textContent = track.muted ? "Unmute" : "Mute";
+        applyGain(track);
+      });
+    }
+
+    function applyGain(track) {
+      if (!track.gain) return;
+      if (track.muted) {
+        track.gain.gain.value = 0;
+        return;
+      }
+      // Combine static volume * envelope value at current time
+      let env = 1;
+      if (track.audio && track.duration > 0) {
+        const t = track.audio.currentTime / track.duration;
+        env = sampleEnvelope(track.points, t);
+      }
+      track.gain.gain.value = track.vol * env;
+    }
+
+    // ============================================================
+    //  Load file + spectrogram
+    // ============================================================
+    async function loadFile(index, file) {
+      ensureContext();
+      const track = tracks[index];
+
+      // Cleanup previous
+      if (track.source) try { track.source.disconnect(); } catch (_) {}
+      if (track.audio) {
+        track.audio.pause();
+        URL.revokeObjectURL(track.audio.src);
+        track.audio.src = "";
+      }
+
+      const loadEl = $(`#specload-${index}`);
+      loadEl.style.display = "flex";
+
+      try {
+        const arrayBuf = await file.arrayBuffer();
+        const audioBuf = await audioCtx.decodeAudioData(arrayBuf.slice(0));
+
+        track.buffer = audioBuf;
+        track.duration = audioBuf.duration;
+
+        // Create media element for playback (keeps things simple for rate control)
+        const audio = new Audio();
+        audio.preload = "auto";
+        audio.src = URL.createObjectURL(file);
+        audio.loop = false;
+
+        await new Promise((res, rej) => {
+          audio.addEventListener("loadedmetadata", res, { once: true });
+          audio.addEventListener("error", rej, { once: true });
+        });
+
+        const source = audioCtx.createMediaElementSource(audio);
+        const gain = audioCtx.createGain();
+        gain.gain.value = track.muted ? 0 : track.vol;
+
+        source.connect(gain);
+        gain.connect(masterGain);
+
+        track.audio = audio;
+        track.source = source;
+        track.gain = gain;
+        track.fileName = file.name;
+        track.points = [ { t: 0, v: 1 }, { t: 1, v: 1 } ]; // reset envelope
+
+        // Compute spectrogram
+        const { data, frames, duration } = await computeSpectrogram(audioBuf);
+        track.specData = data;
+        track.specFrames = frames;
+        track.duration = duration;
+
+        const row = document.querySelector(`.track[data-id="${index}"]`);
+        row.classList.add("loaded");
+        $("#fname-" + index).textContent = file.name;
+        loadEl.style.display = "none";
+
+        drawTrack(track);
+        updateTransportButtons();
+        setStatus("Ready – press Play or Record", "idle");
+
+        audio.addEventListener("ended", () => {
+          const still = tracks.some(t => t.audio && !t.audio.paused && !t.audio.ended);
+          if (!still && isPlaying) {
+            isPlaying = false;
+            cancelAnimationFrame(animFrameId);
+            updateTransportButtons();
+            setStatus("Finished", "idle");
+            redrawAll();
+          }
+        });
+      } catch (err) {
+        console.error(err);
+        loadEl.style.display = "none";
+        alert("Could not load / decode this file.\nTry another MP3.");
+      }
+    }
+
+    // ============================================================
+    //  Playback + live gain from envelope
+    // ============================================================
+    function updateGainsFromEnvelopes() {
+      tracks.forEach(t => {
+        if (t.gain && t.audio && !t.audio.paused) {
+          applyGain(t);
+        }
+      });
+      redrawAll(); // playhead
+      if (isPlaying) animFrameId = requestAnimationFrame(updateGainsFromEnvelopes);
+    }
+
+    function playAll() {
+      ensureContext();
+      if (!tracks.some(t => t.audio)) return;
+
+      tracks.forEach(t => {
+        if (t.audio && t.audio.src) {
+          t.audio.playbackRate = t.rate;
+          t.audio.currentTime = 0;
+          t.audio.play().catch(console.warn);
+        }
+      });
+      isPlaying = true;
+      updateTransportButtons();
+      setStatus(isRecording ? "Recording…" : "Playing", isRecording ? "rec" : "live");
+      cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(updateGainsFromEnvelopes);
+    }
+
+    function pauseAll() {
+      tracks.forEach(t => {
+        if (t.audio && !t.audio.paused) t.audio.pause();
+      });
+      isPlaying = false;
+      cancelAnimationFrame(animFrameId);
+      updateTransportButtons();
+      setStatus("Paused", "idle");
+      redrawAll();
+    }
+
+    function stopAll() {
+      tracks.forEach(t => {
+        if (t.audio) {
+          t.audio.pause();
+          t.audio.currentTime = 0;
+        }
+      });
+      isPlaying = false;
+      cancelAnimationFrame(animFrameId);
+      updateTransportButtons();
+      setStatus("Stopped", "idle");
+      redrawAll();
+    }
+
+    // ============================================================
+    //  Recording
+    // ============================================================
+    function startRecording() {
+      ensureContext();
+      recordedChunks = [];
+
+      const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? "audio/webm;codecs=opus"
+        : "audio/webm";
+
+      mediaRecorder = new MediaRecorder(destNode.stream, { mimeType: mime });
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) recordedChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: mime });
+        const url = URL.createObjectURL(blob);
+        const link = $("#downloadLink");
+        link.href = url;
+        link.download = "mix-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".webm";
+        $("#downloadArea").classList.add("visible");
+        $("#recInfo").textContent = `Recording finished (${(blob.size / 1024).toFixed(1)} KB). Download below.`;
+        setStatus("Recording saved", "idle");
+        isRecording = false;
+        updateTransportButtons();
+      };
+
+      mediaRecorder.start(200);
+      isRecording = true;
+      updateTransportButtons();
+
+      if (!isPlaying) playAll();
+      else setStatus("Recording…", "rec");
+    }
+
+    function stopRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+    }
+
+    // ============================================================
+    //  Master + Clear
+    // ============================================================
+    $("#masterVol").addEventListener("input", (e) => {
+      const v = e.target.value / 100;
+      $("#masterVolVal").textContent = Math.round(v * 100) + "%";
+      if (masterGain) masterGain.gain.value = v;
+    });
+
+    $("#btnPlay").addEventListener("click", playAll);
+    $("#btnPause").addEventListener("click", pauseAll);
+    $("#btnStop").addEventListener("click", stopAll);
+    $("#btnRecord").addEventListener("click", startRecording);
+    $("#btnStopRec").addEventListener("click", stopRecording);
+
+    $("#btnClearAll").addEventListener("click", () => {
+      stopAll();
+      if (isRecording) stopRecording();
+      tracks.forEach((t, i) => {
+        if (t.audio) {
+          t.audio.pause();
+          URL.revokeObjectURL(t.audio.src);
+          t.audio.src = "";
+        }
+        if (t.source) try { t.source.disconnect(); } catch (_) {}
+        t.audio = t.source = t.gain = t.fileName = t.buffer = t.specData = null;
+        t.muted = false;
+        t.vol = 1;
+        t.rate = 1;
+        t.points = [{ t: 0, v: 1 }, { t: 1, v: 1 }];
+        t.dragIndex = null;
+
+        const row = document.querySelector(`.track[data-id="${i}"]`);
+        row.classList.remove("loaded");
+        $("#fname-" + i).textContent = "No file";
+        row.querySelector(`[data-vol="${i}"]`).value = 100;
+        row.querySelector(`[data-rate="${i}"]`).value = 100;
+        $("#volval-" + i).textContent = "100%";
+        $("#rateval-" + i).textContent = "1.00×";
+        const muteBtn = row.querySelector(`[data-mute="${i}"]`);
+        muteBtn.classList.remove("active");
+        muteBtn.textContent = "Mute";
+        row.querySelector('input[type="file"]').value = "";
+        $(`#specload-${i}`).style.display = "none";
+      });
+      $("#downloadArea").classList.remove("visible");
+      $("#recInfo").textContent = "No recording yet. Press ● Record while playing (or just press Record – it starts playback).";
+      updateTransportButtons();
+      setStatus("Idle – load some tracks", "idle");
+    });
+
+    // ============================================================
+    //  Init
+    // ============================================================
+    for (let i = 0; i < MAX_TRACKS; i++) createTrackUI(i);
+    updateTransportButtons();
+
+    // Resize handling – redraw on window resize
+    let resizeTimer;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(redrawAll, 150);
+    });
+  </script>
+</body>
+</html>

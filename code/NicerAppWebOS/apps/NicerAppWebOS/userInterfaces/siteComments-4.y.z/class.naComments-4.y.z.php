@@ -805,7 +805,8 @@ class class_naComments {
             'use_index' => ($dateFrom !== null || $dateTo !== null)
             ? 'by_clientDatetime'
             : '_design/20986d30727811fa9067a1e39a306d1b35fcf6d5'
-        ];          //echo '<pre>'; var_dump ($_SERVER); echo '</pre>';
+        ];
+        //echo '<pre>'; var_dump ($_SERVER); echo '</pre>';
         //echo '<pre>t555:'; echo json_encode ($findCommand, JSON_PRETTY_PRINT); echo '</pre>';
         //exit();
 
@@ -2461,12 +2462,14 @@ class class_naComments {
             global $naWebOS;
             $uDB2 = $naWebOS->dbsAdmin->findConnection('couchdb'); // adjust as needed
             $screenshots = new naScreenshots($uDB2);
+            /*
             $screenshots->processQueue([
                 'maxJobs'      => 4, // keep this low for now (page load speed greatly affected, as is server CPU speed)
                 'sleepSeconds' => 0,
                 'verbose'      => false,
                 'releaseStale' => true
             ]);
+            */
 
 
             $html = '<div class="naComment_linkedScreenshots" style="margin-left:140px;margin-top:10px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">';
