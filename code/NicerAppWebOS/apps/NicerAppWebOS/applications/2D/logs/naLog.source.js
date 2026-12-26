@@ -19,7 +19,6 @@ var naLog = {
             html2 =
                 '<h1>NicerApp WebOS Logs for '+na.site.globals.domain+'</h1>';
 
-
             switch (view) {
                 case 'stats':
                 case 'mostVisited':
@@ -379,6 +378,7 @@ var naLog = {
             };
 
             na.desktop.settings.visibleDivs.push ('#siteToolbarLeft');
+            $('#siteToolbarLeft').css({width:70});
             na.desktop.resize();
             //debugger;
         }, 100);

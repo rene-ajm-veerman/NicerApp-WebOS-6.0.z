@@ -243,7 +243,9 @@ na.site = {
         na.d.s.visibleDivs.push ('#siteStatusbar');
         $('#siteContent .vividDialogContent').css({display:'none'});
 
+
         na.desktop.initialize(desktopDefinition);
+        $('#siteComments').css({width:$(window).width()/4});
 
         na.m.preventScreenLock();
 

@@ -837,5 +837,64 @@ na.defaultDesktopDefinitionCode = na.d3c = {
         r = $.extend(r, r_sc_tr_1);
 
         return r;
+    },
+
+
+    dv_tl_sc_tr : function () {
+        $('#siteToolbarLeft').animate ({width : 100}, 'normal');
+        var
+        r_tl_sc_tr_1 = {
+            "#siteToolbarLeft" : {
+                "mode" : 1,
+                "snapTo" : [
+                    {"element" : "body","edge" : "top" },
+                    {"element" : "body","edge" : "left" }
+                ],
+                "growTo" : "maxY",
+                "growToLimits" : [
+                    { "element" : "#siteTaskbar", "edge" : "top" },
+                ]
+            },
+            "#siteToolbarRight" : {
+                "mode" : 1,
+                "snapTo" : [
+                    {"element" : "body","edge" : "top" },
+                    {"element" : "body","edge" : "right" }
+                ],
+                "growTo" : "maxY",
+                "growToLimits" : [
+                    { "element" : "#siteTaskbar", "edge" : "top" },
+                ]
+            },
+            "#siteComments" : {
+                "mode" : 1,
+                "snapTo" : [
+                    {"element" : "body","edge" : "top" },
+                    {"element" : "#siteToolbarRight","edge" : "rightNegative" }
+                ],
+                "growTo" : "maxY",
+                "growToLimits" : [
+                    { "element" : "#siteTaskbar", "edge" : "top" },
+                ]
+            },
+            "#siteContent" : {
+                "mode" : 1,
+                "snapTo" : [
+                    {"element" : "body","edge" : "top" },
+                    {"element" : "#siteToolbarLeft","edge" : "left" }
+                ],
+                "growTo" : "max",
+                "growToLimits" : [
+                    { "element" : "#siteComments", "edge" : "left" },
+
+                    { "element" : "#siteTaskbar", "edge" : "top" }
+                ]
+            }
+        };
+        var r = {};
+        r = $.extend(r, r_tl_sc_tr_1);
+debugger;
+        return r;
     }
+
 };

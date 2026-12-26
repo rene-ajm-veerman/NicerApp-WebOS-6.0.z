@@ -74,6 +74,7 @@
             "jsCodeFunction:::na.d3c.areDivsVisible('visible::#siteToolbarRight,,invisible::#siteComments,#siteToolbarLeft,#siteToolbarThemeEditor');" : "jsCodeParam_conditionsMet:::na.d3c.dv_tr",
             "jsCodeFunction:::na.d3c.areDivsVisible('visible::#siteToolbarThemeEditor,,invisible::#siteComments,#siteToolbarLeft,#siteToolbarRight');" : "jsCodeParam_conditionsMet:::na.d3c.dv_tte",
             "jsCodeFunction:::na.d3c.areDivsVisible('visible::#siteComments,#siteToolbarRight,,invisible::#siteToolbarThemeEditor,#siteToolbarLeft');" : "jsCodeParam_conditionsMet:::na.d3c.dv_sc_tr",
+            "jsCodeFunction:::na.d3c.areDivsVisible('visible::#siteToolbarLeft,#siteComments,#siteToolbarRight,,invisible::,#siteToolbarThemeEditor');" : "jsCodeParam_conditionsMet:::na.d3c.dv_tl_sc_tr",
             "jsCodeFunction:::na.d3c.areDivsVisible('visible::#siteToolbarThemeEditor,#siteToolbarRight,,invisible::#siteComments,#siteToolbarLeft');" : "jsCodeParam_conditionsMet:::na.d3c.dv_tte_tr",
             "jsCodeFunction:::na.d3c.areDivsVisible('visible::#siteToolbarLeft,#siteToolbarThemeEditor,,invisible::#siteComments,#siteToolbarRight');" : "jsCodeParam_conditionsMet:::na.d3c.dv_tl_tte"
         }
