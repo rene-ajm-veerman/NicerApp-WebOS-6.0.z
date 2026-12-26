@@ -34,6 +34,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 		loadedIn : {
 			'#siteComments' : {
 				onload : function (settings) {
+                    if (!$('#siteToolbarRight .vividDialogContent').html().match('said.by music frontpage'))
                     if (!na.c.s.initialized) {
                         na.c.ensureDefaultDateRange();
                         na.c.onload (settings);
@@ -48,10 +49,10 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                                 duration : 'slow',
                                 easing : 'swing',
                                 progress : function(a,b) {
-                                    na.tinymce.resize(
-                                        $('#siteCommentsEditor .tinymce')[0],
-                                        $('#siteCommentsEditor')[0]
-                                    );
+                                    // na.tinymce.resize(
+                                    //     $('#siteCommentsEditor .tinymce')[0],
+                                    //     $('#siteCommentsEditor')[0]
+                                    // );
                                 },
                                 complete : function(a,b) {
                                     na.tinymce.resize(
