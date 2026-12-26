@@ -276,7 +276,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
     scrollToHash : function () {
         var hash = window.location.hash;
         if (!hash || hash.length < 2) {
-            $('#siteComments .vividDialogContent').scrollTo('max', {
+            $('#siteComments .naComment_results_scroll').scrollTo('max', {
                 duration: 800,
                 easing: 'swing',   // or any jQuery easing
                 offset   : { top : -30, left : -100 },
