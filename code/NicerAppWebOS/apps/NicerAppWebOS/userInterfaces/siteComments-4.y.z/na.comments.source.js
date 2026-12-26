@@ -148,9 +148,10 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                         }
                         if (!el) return;
 
-                        const sc  = el.closest('.vividScrollpane, .vividDialogContent');
+                        const sc  = el.closest('.vividScrollpane');
                         const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 20;
-                        sc.scrollTo({ top, behavior: 'smooth' });
+                        debugger;
+                        sc.scrollTo({ top, behavior: 'smooth', axis : 'y' });
                         $(el).addClass('naComments_flash'); setTimeout(() => $(el).removeClass('naComments_flash'), 1500);
                     });
 
@@ -309,7 +310,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         // -------------------------------------------------
         // 2. The scrollable container inside the comments dialog
         // -------------------------------------------------
-        var $container = $('#siteComments .vividDialogContent');
+        var $container = $('#siteComments .naComment_results_scroll');
         if ($container.length === 0) {
             $container = $('#siteComments');
         }
@@ -873,6 +874,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
     },
 
     onclick_datetime : function (event) {
+        debugger;
         event.preventDefault();
         event.stopPropagation();
 
