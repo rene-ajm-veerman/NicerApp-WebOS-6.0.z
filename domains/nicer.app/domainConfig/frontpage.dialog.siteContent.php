@@ -57,9 +57,9 @@
     }
     ?>
     <h1 class="contentSectionTitle1">Music</h1>
-    <h2 class="contentSectionTitle2" style="margin-left:50px;"><a href="https://zoned.at/xmas" class="contentSectionTitle2_a nomod noPushState" target="mDJF">DJ Firesnake (and 1TB more of music)</a></h2>
-    <h2 class="contentSectionTitle2" style="margin-left:50px;"><a href="https://nicer.app/3d" class="contentSectionTitle2_a nomod noPushState" target="m3D">1TB of music in a 3D interface</a></h2>
-    <h2 class="contentSectionTitle2" style="margin-left:50px;"><a href="https://nicer.app/mix" class="contentSectionTitle2_a nomod noPushState" target="mMix">Music mixing app</a></h2>
+    <h2 class="contentSectionTitle2" style="margin-left:50px;"><a href="https://zoned.at/xmas" class="contentSectionTitle2_a nomod noPushState" target="mDJF">DJ Firesnake aka Rene AJM Veerman</a> (and 1TB more of music)</h2>
+    <h2 class="contentSectionTitle2" style="margin-left:50px;"><a href="https://nicer.app/3d" class="contentSectionTitle2_a nomod noPushState" target="m3D">1TB (300 days) worth of music in a 3D interface</a><br/>(C) 2026 Rene AJM Veerman, Grok.com, Google.com AI mode Gemini and Claude.AI/chat</h2>
+    <h2 class="contentSectionTitle2" style="margin-left:50px;"><a href="https://nicer.app/mix" class="contentSectionTitle2_a nomod noPushState" target="mMix">Music mixing apps</a></h2>
 
 
     <h1 class="contentSectionTitle1">Assorted apps</h1>

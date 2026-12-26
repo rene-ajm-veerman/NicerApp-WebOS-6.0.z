@@ -877,7 +877,7 @@ class class_naComments {
         //'<link type="text/css" rel="StyleSheet" href="' . $cssUrl . '">'
         $this->formatHeader($rootItemJSON)
         . $loadMoreTop
-        . '<div class="vividDialogContent vividScrollpane naComment_results_scroll" style="overflow:auto;max-height:calc(100% - 184px);">'
+        . '<div class="vividScrollpane naComment_results_scroll" style="overflow:hidden;overflow-y:auto;max-height:calc(100% - 184px);">'
         .   '<div class="naComment_results">'
         .     $this->formatResults($results, $post)
         .   '</div>'

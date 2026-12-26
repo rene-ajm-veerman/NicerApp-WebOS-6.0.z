@@ -1,13 +1,13 @@
 {
-    "whatsThis" : "NicerApp WebOS v6.2.1",
-    "version" : "v6.2.1",
+    "whatsThis" : "NicerApp WebOS v6.3.2",
+    "version" : "v6.3.2",
     "copyright" : [
         "Copyright (C) 2002-2026 \"Rene A.J.M. Veerman\" [rene.veerman.netherlands@gmail.com]"
     ],
     "license" : "https://nicer.app/license",
     "history" : {
         "firstCreated" : "2002 around January if i'm not mistaken.",
-        "lastModified" : "2026-12(December)-20(Sunday) 06:34"
+        "lastModified" : "2026-12(December)-25(Friday) 23:03"
     },
     "supportedBrowsers" : [
         {
