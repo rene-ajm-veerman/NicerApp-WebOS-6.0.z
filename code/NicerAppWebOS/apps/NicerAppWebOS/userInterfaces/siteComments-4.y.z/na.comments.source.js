@@ -280,6 +280,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                 duration: 800,
                 easing: 'swing',   // or any jQuery easing
                 offset   : { top : -30, left : -100 },
+                axis : 'y'
             });
             return;
         };
