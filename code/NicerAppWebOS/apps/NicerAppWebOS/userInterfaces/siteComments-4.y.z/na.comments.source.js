@@ -37,7 +37,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     if (!$('#siteToolbarRight .vividDialogContent').html().match('said.by music frontpage'))
                     if (!na.c.s.initialized) {
                         na.c.ensureDefaultDateRange();
-                        na.c.onload (settings);
+                        //na.c.onload (settings); // handled by onreload() below here, only include this here if you're going to supply the comments as part of the initial html delivery (slower than requesting it post-framework-startup!)'
                         $(window).resize(function() {
                             $('#siteCommentsEditor').animate({
                                 top : '10%',
