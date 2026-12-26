@@ -34,7 +34,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 		loadedIn : {
 			'#siteComments' : {
 				onload : function (settings) {
-                    if (!$('#siteToolbarRight .vividDialogContent').html().match('said.by music frontpage'))
                     if (!na.c.s.initialized) {
                         na.c.ensureDefaultDateRange();
                         //na.c.onload (settings); // handled by onreload() below here, only include this here if you're going to supply the comments as part of the initial html delivery (slower than requesting it post-framework-startup!)'
@@ -160,7 +159,8 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     na.site.startTooltips();
                     setTimeout(na.comments.scrollToHash, 150);
                     na.c.updateDateRangeButtonLabels();
-                    na.c.populateToolbarRightFromDom();
+                    if (!$('#siteToolbarRight .vividDialogContent').html().match('said.by music frontpage'))
+                        na.c.populateToolbarRightFromDom();
                 });
             },
             error : function (xhr, ts, errorThrown) {
