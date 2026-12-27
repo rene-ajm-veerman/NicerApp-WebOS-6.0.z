@@ -1687,7 +1687,7 @@ left : -400px;
 .naComments_subAgo .naDateTimeHeader { color : grey; }
 
 .naComments_toolbarSubmenu {
-  display: flex !important;        /* keep !important only where it's needed, see below */
+  display: flex;        /* keep !important only where it's needed, see below */
   flex-direction: column !important;
   flex-wrap: nowrap !important;
   width: max-content !important;   /* = width of the widest <li> (+ padding/border) */
@@ -1700,7 +1700,8 @@ left : -400px;
 }
 
 .naComments_toolbarPanel .vividScrollpane {
-  height : calc(50% - 50px);
+  height : calc(25% - 2em);
+  width : calc(100% - 50px);
   overflow : hidden;
 }
 

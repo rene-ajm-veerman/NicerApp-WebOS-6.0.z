@@ -448,3 +448,27 @@ top: auto !important;
 overflow-y: auto;
 flex: 0 1 auto;
 }
+
+
+/* toolbar: four lists sharing one column */
+#siteToolbarRight .naComments_toolbarPanel {
+display: flex;
+flex-direction: column;
+box-sizing: border-box;
+}
+#siteToolbarRight .naComments_toolbarPanel > h3 { flex: 0 0 auto; }
+#siteToolbarRight .naComments_toolbarPanel > ul {
+flex: 1 1 0;              /* equal share of the height */
+min-height: 0;            /* lets a list shrink and scroll */
+height: auto !important;  /* overrides calc(50% - 50px) in index.dark.css */
+overflow-y: auto !important;
+list-style: none;
+margin: 0 0 16px 0;
+padding: 0;
+position: relative !important;  /* keeps the list in the column */
+top: auto !important;
+}
+#siteToolbarRight #naComments_recentMenu {
+flex: 0 1 auto;           /* only as tall as its content */
+max-height: 20%;          /* then scroll */
+}

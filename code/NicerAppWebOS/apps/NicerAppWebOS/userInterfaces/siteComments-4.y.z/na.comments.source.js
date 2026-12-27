@@ -86,24 +86,17 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         return JSON.stringify(openIDs);
     },
 
-    /**
-     * Ensure loadBeginDatetime / loadEndDatetime have sensible defaults:
-     * loadEndDatetime = now, loadBeginDatetime = now - 10 years.
-     * (Previously 3 days, which hid older diary comments.)
-     * User can still narrow with the date-range buttons or expand with Load more.
-     */
+    /** Boot window: the last 3 days. The end follows the clock unless picked by hand. */
     ensureDefaultDateRange : function () {
         var now = Math.floor(Date.now() / 1000);
-        if (!na.c.s.dateRange.upper) {
-            na.c.s.dateRange.upper = now;
-        }
-        if (!na.c.s.dateRange.lower) {
-            na.c.s.dateRange.lower = now - (10 * 365 * 86400);
-        }
+        if (!na.c.s.picked?.upper) na.c.s.dateRange.upper = now + 3600;
+        if (!na.c.s.dateRange.lower) na.c.s.dateRange.lower = now - (3 * 86400);
     },
 
     onreload : async function () {
         na.c.ensureDefaultDateRange();
+        const gen = na.c._gen = (na.c._gen || 0) + 1;   // cancels a running backfill
+        const prevNewest = na.c.newestTs();
         var
         url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_getNewComments.php',
         fncn = 'na.comments.onreload()',
@@ -124,7 +117,12 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                 // Prefer the new scrollpane if present, otherwise fall back
                 var $target = $('#siteComments .vividDialogContent.vividScrollpane, #siteComments .naComment_results_scroll, #siteComments .vividDialogContent').first();
                 if (!$target.length) $target = $('#siteComments');
+                if (gen !== na.c._gen) return;
                 $target.html(data).delay(100);
+                na.c.readNextOlder($target);
+                if (prevNewest) $target.find('.naComment_entry').each(function () {
+                    if (na.c.tsOf(this) > prevNewest) na.c.addArrival(this);
+                });
 
                 na.comments.onload(function () {
 
@@ -156,6 +154,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                             el = find();
                         }
                         if (!el) return;
+                        $(el).show();
 
                         // after the new HTML is injected and before (or after) populateToolbarRightFromDom()
                         // if (window.naVividMenuInstance && typeof window.naVividMenuInstance.resetVisited === 'function') {
@@ -195,7 +194,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 
                         const sc  = el.closest('.vividScrollpane');
                         const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 20;
-                        debugger;
                         sc.scrollTo({ top, behavior: 'smooth', axis : 'y' });
                         $(el).addClass('naComments_flash'); setTimeout(() => $(el).removeClass('naComments_flash'), 1500);
                     });
@@ -205,10 +203,10 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     na.site.startTooltips();
                     setTimeout(na.comments.scrollToHash, 150);
                     na.c.updateDateRangeButtonLabels();
-                    if (!$('#siteToolbarRight .vividDialogContent').html().match('said.by music frontpage')) {
-                        na.c.populateToolbarRightFromDom();
-                        setTimeout(na.c.restoreVisitedState, 50);
-                    }
+                    na.c.refreshToolbar();
+                    na.c.startPolling();
+                    // wait for the initial scroll animation before adding older comments
+                    setTimeout(() => na.c.backfill(gen), 1200);
                 });
             },
             error : function (xhr, ts, errorThrown) {
@@ -306,6 +304,8 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         processCommentTree('root');
 
         // Scroll to the comment indicated by the URL hash (if any)
+        if (settings.merge) return;
+
         setTimeout(function () {
             na.comments.scrollToHash();
         }, 150);   // small delay so the DOM & layout are fully ready
@@ -438,6 +438,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     dt.setHours(0, 0, 0, 0);
                 }
                 na.c.s.dateRange[which] = Math.floor(dt.getTime() / 1000);
+                (na.c.s.picked = na.c.s.picked || {})[which] = true;
                 na.c.updateDateRangeButtonLabels();
                 na.c.reloadWithDateRange();
                 $inp.datepicker('hide');
@@ -475,46 +476,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             ? 'End: ' + fmt(na.c.s.dateRange.upper) + ' (click to change)'
             : 'Pick end date');
         }
-    },
-
-    reloadWithDateRange : function () {
-        na.c.ensureDefaultDateRange();
-        var url = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_getNewComments.php',
-        data = {
-            url     : document.location.href.replace(document.location.search,'').replace(/\\\//g, '/') + document.location.search,
-            openIDs : (typeof na.c.openIDs === 'function') ? na.c.openIDs() : '[]',
-            loadBeginDatetime : na.c.s.dateRange.lower,
-            loadEndDatetime   : na.c.s.dateRange.upper,
-            dateFrom : na.c.s.dateRange.lower,
-            dateTo   : na.c.s.dateRange.upper
-        };
-
-        $.ajax({
-            type : 'POST',
-            url  : url,
-            data : data,
-            success : function (html) {
-                var $pane = $('#siteComments .vividDialogContent.vividScrollpane, #siteComments .naComment_results_scroll, #siteComments .vividDialogContent').first();
-                if (!$pane.length) $pane = $('#siteComments');
-                $pane.fadeOut('fast', function () {
-                    $pane.html(html).delay(100);
-                    na.site.startUIvisuals();
-                    $pane.fadeIn('fast');
-                });
-                if (typeof na.c.onload === 'function') {
-                    na.c.onload({ callback : function () {
-                        na.c.updateDateRangeButtonLabels();
-                        na.c.populateToolbarRightFromDom();
-                    } });
-                } else {
-                    na.c.updateDateRangeButtonLabels();
-                    na.c.populateToolbarRightFromDom();
-                }
-            },
-            error : function (xhr, ts, err) {
-                na.site.ajaxFail('na.comments.reloadWithDateRange : ' + err);
-            }
-        });
     },
 
     /**
@@ -583,7 +544,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         if (!$tb.length) return;
 
         // maps: name -> { count, entries: [ {username, ago, id} ] }
-        var cats = {}, hashes = {};
+        var cats = {}, hashes = {}, mentions = {};
 
         $('.naComment_entry').each(function () {
             var $entry = $(this);
@@ -620,10 +581,21 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                 hashes[h].count++;
                 hashes[h].entries.push(entryInfo);
             });
+
+            // @mentions: not e-mail addresses or /@handles inside URLs
+            var text = html.replace(/<[^>]*>|&nbsp;/g, ' ');
+            var re = /(^|[^\p{L}\p{N}_.@\/])@([\p{L}\p{N}_](?:[\p{L}\p{N}_.\-]*[\p{L}\p{N}_])?)/gu;
+            for (const match of text.matchAll(re)) {
+                const key = match[2].toLowerCase();
+                if (!Object.hasOwn(mentions, key)) mentions[key] = { name: match[2], count: 0, entries: [] };
+                if (mentions[key].entries.includes(entryInfo)) continue;
+                mentions[key].count++;
+                mentions[key].entries.push(entryInfo);
+            }
         });
 
         // Keep a lookup so the mouse handlers can find the submenu data
-        na.c._toolbarMeta = { cats: cats, hashes: hashes };
+        na.c._toolbarMeta = { cats: cats, hashes: hashes, mentions: mentions };
 
         var html = '<div class="naComments_toolbarPanel">';
         html += '<h3 class="naComments_toolbarHeading">Categories</h3>';
@@ -668,6 +640,34 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                      +  '</li>';
             });
         }
+        html += '</ul>';
+
+        // flat list, newest first
+        html += '<h3 class="naComments_toolbarHeading">Recent arrivals</h3>';
+        html += '<ul class="naComments_recentList vividMenu_mainUL" id="naComments_recentMenu">';
+        const recent = na.c._recent || [];
+        if (!recent.length) html += '<li class="naComments_toolbarEmpty">(nothing new yet)</li>';
+        recent.forEach(function (r) {
+            html += '<li class="naComments_toolbarSubItem vividMenu_item" data-comment-id="' + na.c.escapeHtml(r.id) + '">'
+                 +  '<span class="naComments_subPoster">' + na.c.escapeHtml(r.username) + '</span> '
+                 +  '<span class="naComments_subAgo">' + na.c.relativeTimeAgo(r.ts) + '</span></li>';
+        });
+        html += '</ul>';
+
+        html += '<h3 class="naComments_toolbarHeading">Mentions</h3>';
+        html += '<ul class="naComments_mentionList vividMenu_mainUL" id="naComments_mentionMenu">';
+        const mentionKeys = Object.keys(mentions).sort();
+        if (!mentionKeys.length) html += '<li class="naComments_toolbarEmpty">(none loaded)</li>';
+        mentionKeys.forEach(function (m) {
+            html += '<li class="naComments_toolbarItem vividMenu_item has-submenu"'
+                 +  ' data-kind="mention" data-key="' + encodeURIComponent(m) + '"'
+                 +  ' onmouseover="na.c.toolbarItemMouseOver(this,event)"'
+                 +  ' onmouseout="na.c.toolbarItemMouseOut(this,event)">'
+                 +  '<span class="naComments_toolbarLabel">@' + na.c.escapeHtml(mentions[m].name) + '</span>'
+                 +  ' <span class="naComments_toolbarCount">(' + mentions[m].count + ')</span>'
+                 +  '<ul class="naComments_toolbarSubmenu submenu" style="display:none;"></ul>'
+                 +  '</li>';
+        });
         html += '</ul></div>';
 
         var $content = $('#siteToolbarRight .vividDialogContent').first();
@@ -683,6 +683,9 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             if (typeof naVividMenu === 'function') {
                 if (document.getElementById('naComments_catMenu')) {
                     new naVividMenu('naComments_catMenu');
+                }
+                for (const id of ['naComments_recentMenu', 'naComments_mentionMenu']) {
+                    if (document.getElementById(id)) new naVividMenu(id);
                 }
                 if (document.getElementById('naComments_hashMenu')) {
                     new naVividMenu('naComments_hashMenu');
@@ -706,7 +709,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         var kind = $li.attr('data-kind');
         var key  = decodeURIComponent($li.attr('data-key') || '');
         var meta = na.c._toolbarMeta || {};
-        var bucket = (kind === 'hash') ? meta.hashes : meta.cats;
+        var bucket = meta[{ hash: 'hashes', mention: 'mentions' }[kind] || 'cats'];
         var info = bucket && bucket[key];
         if (!info) return;
 
@@ -2094,7 +2097,7 @@ na.c.restoreVisitedState = function () {
         const meta = na.c._toolbarMeta || {};
 
         document.querySelectorAll('#siteToolbarRight li.naComments_toolbarItem').forEach(li => {
-            const bucket = li.dataset.kind === 'hash' ? meta.hashes : meta.cats;
+            const bucket = meta[{ hash: 'hashes', mention: 'mentions' }[li.dataset.kind] || 'cats'];
             const info = bucket && bucket[decodeURIComponent(li.dataset.key || '')];
             if (!info) return;
 
@@ -2111,8 +2114,12 @@ na.c.restoreVisitedState = function () {
             });
         });
 
+        document.querySelectorAll('#naComments_recentMenu > li[data-comment-id]').forEach(li => {
+            li.classList.toggle('visited', set.has(li.dataset.commentId));
+        });
+
         document.querySelectorAll('#siteToolbarRight ul.vividMenu_mainUL').forEach(panel => {
-            const items = [...panel.querySelectorAll(':scope > li.naComments_toolbarItem')];
+            const items = [...panel.querySelectorAll(':scope > li:not(.naComments_toolbarEmpty)')];
             paint(panel,
                   items.some(li => li.matches('.visited, .someVisited')),
                   items.length > 0 && items.every(li => li.classList.contains('visited')));
@@ -2136,35 +2143,167 @@ na.c.restoreVisitedState = function () {
         setTimeout(na.c.restoreVisitedState, 0);
     }, true);
 
-    // fix: parse the comments after they are in the DOM, not during the fadeOut
+    const DAY = 86400;
+    const URL_NEW = '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_getNewComments.php';
+    const field = (el, name) => (el.querySelector('.naComment_' + name)?.textContent || '').trim();
+
+    na.c.tsOf = el => Number(field(el, 'clientDatetime')) || 0;
+    na.c.newestTs = () => Math.max(0, ...[...document.querySelectorAll('#siteComments .naComment_entry')].map(na.c.tsOf));
+
+    na.c.fetchRange = function (from, to) {
+        return $.ajax({ type : 'POST', url : URL_NEW, data : {
+            url : location.href.replace(location.search, '') + location.search,
+            openIDs : '[]',
+            loadBeginDatetime : from, loadEndDatetime : to,
+            dateFrom : from, dateTo : to
+        } });
+    };
+
+    na.c.readNextOlder = function ($html) {
+        const txt = $html.find('.naComments_nextOlder').text();
+        na.c._nextOlder = txt === '' ? null : Number(txt);
+        if (na.c._nextOlder === 0) $('#siteComments .naComments_loadMore_top').hide();
+    };
+
+    // insert one fetched comment at its place in the thread
+    function insert (node) {
+        const box = document.querySelector('#siteComments .naComment_results');
+        const all = [...box.querySelectorAll('.naComment_entry')];
+        const ids = new Set(all.map(e => field(e, 'id')));
+        const pid = field(node, 'parentID');
+        const parent = all.find(e => field(e, 'id') === pid);
+        const siblings = all.filter(e => parent ? field(e, 'parentID') === pid : !ids.has(field(e, 'parentID')));
+        const next = siblings.find(e => na.c.tsOf(e) > na.c.tsOf(node));
+        if (next) return next.before(node);
+        if (!parent) return box.appendChild(node);
+
+        const thread = new Set([pid]);
+        let last = parent;
+        for (const e of all.slice(all.indexOf(parent) + 1)) {
+            if (!thread.has(field(e, 'parentID'))) break;
+            thread.add(field(e, 'id'));
+            last = e;
+        }
+        last.after(node);
+        if (parent.style.display === 'none') node.style.display = 'none';
+    }
+
+    // add only the comments that are not on screen yet; keeps the reader's scroll position
+    na.c.merge = function ($html) {
+        const fresh = $html.find('.naComment_entry').toArray()
+            .filter(el => !document.getElementById(el.id));
+        if (!fresh.length) return fresh;
+
+        const pane = document.querySelector('#siteComments .naComment_results_scroll');
+        const top = pane ? pane.getBoundingClientRect().top : 0;
+        const anchor = [...document.querySelectorAll('#siteComments .naComment_entry')]
+            .find(el => el.offsetParent && el.getBoundingClientRect().bottom > top);
+        const before = anchor?.getBoundingClientRect().top;
+
+        fresh.forEach(insert);
+        na.c.onload({ merge : true });
+        na.site.startUIvisuals();
+        na.site.startTooltips();
+
+        if (pane && anchor) pane.scrollTop += anchor.getBoundingClientRect().top - before;
+        return fresh;
+    };
+
+    // don't rebuild the menus while the visitor is using them
+    na.c.refreshToolbar = function () {
+        clearTimeout(na.c._toolbarTimer);
+        const tb = document.querySelector('#siteToolbarRight');
+        if (!tb || tb.textContent.includes('said.by music frontpage')) return;
+        if (tb.matches(':hover') && tb.querySelector('.naComments_toolbarPanel')) {
+            na.c._toolbarTimer = setTimeout(na.c.refreshToolbar, 1000);
+            return;
+        }
+        na.c.populateToolbarRightFromDom();
+    };
+
+    // older comments, 3 days at a time, until there are none left
+    na.c.backfill = async function (gen) {
+        const range = na.c.s.dateRange;
+        while (gen === na.c._gen && na.c._nextOlder && !na.c.s.picked) {
+            const to = range.lower;
+            let from = to - 3 * DAY;
+            if (na.c._nextOlder < from) from = na.c._nextOlder - 3 * DAY;   // skip the gap
+            let html;
+            try { html = await na.c.fetchRange(from, to); }
+            catch (e) { console.warn('na.c.backfill stopped', e); return; }
+            if (gen !== na.c._gen) return;
+
+            const $html = $('<div>').append($.parseHTML(html));
+            range.lower = from;
+            na.c.readNextOlder($html);
+            if (na.c.merge($html).length) {
+                na.c.refreshToolbar();
+                // a linked comment (#naComment_...) may only now have arrived
+                const id = location.hash.slice(1).replace(/^naComment_/, '');
+                if (id && na.c._hashDone !== id && document.getElementById('naComment_' + id)) {
+                    na.c._hashDone = id;
+                    na.c.scrollToHash();
+                }
+            }
+            na.c.updateDateRangeButtonLabels();
+            await new Promise(r => setTimeout(r, 300));
+        }
+    };
+
+    na.c.addArrival = function (el) {
+        const id = field(el, 'id');
+        na.c._recent = na.c._recent || [];
+        if (na.c._recent.some(r => r.id === id)) return;
+        na.c._recent.push({ id : id, username : field(el, 'username') || 'Guest', ts : na.c.tsOf(el) });
+        na.c._recent.sort((a, b) => b.ts - a.ts);
+    };
+
+    na.c.loadNewComments = async function () {
+        if (na.c._polling || !na.c.s.reloading || na.c.s.picked?.upper) return;
+        if (!document.querySelector('#siteComments .naComment_results')) return;
+        na.c._polling = true;
+        const gen = na.c._gen;
+        try {
+            const now = Math.floor(Date.now() / 1000);
+            // timestamps are set by the server, so ask from the newest one we have
+            const since = na.c.newestTs() || now - DAY;
+            const html = await na.c.fetchRange(since - 60, now + 3600);
+            if (gen !== na.c._gen) return;
+            const fresh = na.c.merge($('<div>').append($.parseHTML(html)));
+            // parents that came along for context are older than "since"
+            fresh.filter(el => na.c.tsOf(el) >= since - 60).forEach(na.c.addArrival);
+            if (fresh.length) na.c.refreshToolbar();
+        } catch (e) {
+            console.warn('na.c.loadNewComments failed', e);
+        } finally {
+            na.c._polling = false;
+        }
+    };
+
+    na.c.startPolling = function () {
+        if (!na.c._pollTimer) na.c._pollTimer = setInterval(na.c.loadNewComments, 60 * 1000);
+    };
+
     na.c.reloadWithDateRange = function () {
         na.c.ensureDefaultDateRange();
-        const range = na.c.s.dateRange;
-        $.ajax({
-            type : 'POST',
-            url  : '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_getNewComments.php',
-            data : {
-                url : location.href.replace(location.search, '') + location.search,
-               openIDs : na.c.openIDs(),
-               loadBeginDatetime : range.lower, loadEndDatetime : range.upper,
-               dateFrom : range.lower, dateTo : range.upper
-            },
-            success : function (html) {
-                const $pane = $('#siteComments .vividDialogContent.vividScrollpane, #siteComments .naComment_results_scroll, #siteComments .vividDialogContent').first();
-                const $target = $pane.length ? $pane : $('#siteComments');
-                $target.fadeOut('fast', function () {
-                    $target.html(html);
-                    na.c.onload({ callback : function () {
-                        na.c.updateDateRangeButtonLabels();
-                        na.c.populateToolbarRightFromDom();
-                    } });
-                    na.site.startUIvisuals();
-                    $target.fadeIn('fast');
-                });
-            },
-            error : function (xhr, ts, err) {
-                na.site.ajaxFail('na.comments.reloadWithDateRange : ' + err);
-            }
+        const gen = na.c._gen = (na.c._gen || 0) + 1;
+        na.c.fetchRange(na.c.s.dateRange.lower, na.c.s.dateRange.upper).done(function (html) {
+            if (gen !== na.c._gen) return;
+            const $pane = $('#siteComments .vividDialogContent.vividScrollpane, #siteComments .naComment_results_scroll, #siteComments .vividDialogContent').first();
+            const $target = $pane.length ? $pane : $('#siteComments');
+            $target.fadeOut('fast', function () {
+                $target.html(html);
+                na.c.readNextOlder($target);
+                na.c.onload({ callback : function () {
+                    na.c.updateDateRangeButtonLabels();
+                    na.c.refreshToolbar();
+                    setTimeout(() => na.c.backfill(gen), 1200);
+                } });
+                na.site.startUIvisuals();
+                $target.fadeIn('fast');
+            });
+        }).fail(function (xhr, ts, err) {
+            na.site.ajaxFail('na.comments.reloadWithDateRange : ' + err);
         });
     };
 })();
