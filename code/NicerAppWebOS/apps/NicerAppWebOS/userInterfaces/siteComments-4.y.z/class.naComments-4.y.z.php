@@ -4,7 +4,7 @@
 
 class class_naComments {
     public $cn = 'class_naComments';
-    public $version = '4.4.1';
+    public $version = '4.4.2';
     public $themes = [
         'simple' => [
             'btnMainCommentAdd' => 'btnCssVividButton.greenBlue.png',

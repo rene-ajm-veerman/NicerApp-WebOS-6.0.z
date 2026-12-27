@@ -6,9 +6,9 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
     //settings : { current : { mediaFolderView : 'view' } },
     about : {
         author : 'Rene AJM Veerman and Grok.com',
-        copyright : '(C) 2026 by Rene AJM Veerman and grok.com',
+        copyright : '(C) 2026 by Rene AJM Veerman, grok.com and claude.ai/chat',
         license : 'MIT',
-        version : '4.y.z'
+        version : '4.4.2'
     },
     settings : {
         initialized : false,
@@ -643,17 +643,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         html += '</ul>';
 
         // flat list, newest first
-        html += '<h3 class="naComments_toolbarHeading">Recent arrivals</h3>';
-        html += '<ul class="naComments_recentList vividMenu_mainUL" id="naComments_recentMenu">';
-        const recent = na.c._recent || [];
-        if (!recent.length) html += '<li class="naComments_toolbarEmpty">(nothing new yet)</li>';
-        recent.forEach(function (r) {
-            html += '<li class="naComments_toolbarSubItem vividMenu_item" data-comment-id="' + na.c.escapeHtml(r.id) + '">'
-                 +  '<span class="naComments_subPoster">' + na.c.escapeHtml(r.username) + '</span> '
-                 +  '<span class="naComments_subAgo">' + na.c.relativeTimeAgo(r.ts) + '</span></li>';
-        });
-        html += '</ul>';
-
         html += '<h3 class="naComments_toolbarHeading">Mentions</h3>';
         html += '<ul class="naComments_mentionList vividMenu_mainUL" id="naComments_mentionMenu">';
         const mentionKeys = Object.keys(mentions).sort();
@@ -667,6 +656,18 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                  +  ' <span class="naComments_toolbarCount">(' + mentions[m].count + ')</span>'
                  +  '<ul class="naComments_toolbarSubmenu submenu" style="display:none;"></ul>'
                  +  '</li>';
+        });
+        html += '</ul>';
+
+
+        html += '<h3 class="naComments_toolbarHeading">Recent arrivals</h3>';
+        html += '<ul class="naComments_recentList vividMenu_mainUL" id="naComments_recentMenu">';
+        const recent = na.c._recent || [];
+        if (!recent.length) html += '<li class="naComments_toolbarEmpty">(nothing new yet)</li>';
+        recent.forEach(function (r) {
+            html += '<li class="naComments_toolbarSubItem vividMenu_item" data-comment-id="' + na.c.escapeHtml(r.id) + '">'
+            +  '<span class="naComments_subPoster">' + na.c.escapeHtml(r.username) + '</span> '
+            +  '<span class="naComments_subAgo">' + na.c.relativeTimeAgo(r.ts) + '</span></li>';
         });
         html += '</ul></div>';
 
