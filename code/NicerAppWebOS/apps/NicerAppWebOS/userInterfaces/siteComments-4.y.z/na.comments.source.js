@@ -205,8 +205,10 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                     na.site.startTooltips();
                     setTimeout(na.comments.scrollToHash, 150);
                     na.c.updateDateRangeButtonLabels();
-                    if (!$('#siteToolbarRight .vividDialogContent').html().match('said.by music frontpage'))
+                    if (!$('#siteToolbarRight .vividDialogContent').html().match('said.by music frontpage')) {
                         na.c.populateToolbarRightFromDom();
+                        setTimeout(na.c.restoreVisitedState, 50);
+                    }
                 });
             },
             error : function (xhr, ts, errorThrown) {
@@ -1951,6 +1953,114 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
+};
+
+// ------------------------------------------------------------------
+// Persistent visited state (per logged-in user + current page)
+// ------------------------------------------------------------------
+
+na.c.getVisitedStorageKey = function () {
+    const user = (na.site.globals.clientUsername || '').trim();
+    if (!user || user === 'Guest' || user === 'said_by___Guest') {
+        return null; // no persistence for anonymous / Guest
+    }
+    // normalize username (strip domain prefix if present)
+    const cleanUser = user.replace(/^said_by___/, '');
+    const page = location.pathname + location.search; // stable page identity
+    return `naComments_visited_${cleanUser}_${btoa(page).slice(0, 40)}`;
+};
+
+na.c.loadVisitedSet = function () {
+    const key = na.c.getVisitedStorageKey();
+    if (!key) return new Set();
+    try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return new Set();
+        return new Set(JSON.parse(raw));
+    } catch (e) {
+        console.warn('loadVisitedSet failed', e);
+        return new Set();
+    }
+};
+
+na.c.saveVisitedSet = function (set) {
+    const key = na.c.getVisitedStorageKey();
+    if (!key) return;
+    try {
+        localStorage.setItem(key, JSON.stringify([...set]));
+    } catch (e) {
+        console.warn('saveVisitedSet failed', e);
+    }
+};
+
+na.c.markItemVisitedPersistent = function (itemId) {
+    if (!itemId) return;
+    const set = na.c.loadVisitedSet();
+    if (set.has(itemId)) return;
+    set.add(itemId);
+    na.c.saveVisitedSet(set);
+};
+
+na.c.isItemVisited = function (itemId) {
+    return na.c.loadVisitedSet().has(itemId);
+};
+
+na.c.clearVisitedForCurrentPage = function () {
+    const key = na.c.getVisitedStorageKey();
+    if (key) localStorage.removeItem(key);
+};
+
+na.c.restoreVisitedState = function () {
+    const set = na.c.loadVisitedSet();
+    if (set.size === 0) return;
+
+    // mark every matching item
+    document.querySelectorAll(
+        '#siteToolbarRight li[data-comment-id], #siteToolbarRight li[data-key], #siteToolbarRight .naComments_toolbarItem'
+    ).forEach(li => {
+        const id =
+        li.getAttribute('data-comment-id') ||
+        li.getAttribute('data-key') ||
+        li.querySelector('.naComments_toolbarLabel')?.textContent?.trim();
+
+        if (id && set.has(id)) {
+            li.classList.add('visited');
+        }
+    });
+
+    // now re-run the panel / parent state calculation for every panel
+    document.querySelectorAll(
+        '#siteToolbarRight ul.submenu, #siteToolbarRight ul.vividMenu_mainUL, #siteToolbarRight .vividMenu'
+    ).forEach(panel => {
+        if (window.naVividMenuInstance?.updatePanelState) {
+            window.naVividMenuInstance.updatePanelState(panel);
+        } else {
+            // fallback – same logic you already have
+            const items = [...panel.querySelectorAll(':scope > li')]
+            .filter(el => !el.classList.contains('naComments_toolbarEmpty'));
+            const visited = items.filter(el => el.classList.contains('visited')).length;
+            panel.classList.toggle('allVisited',  visited === items.length && items.length > 0);
+            panel.classList.toggle('someVisited', visited > 0 && visited < items.length);
+        }
+    });
+
+    // also push the state up to the root items
+    document.querySelectorAll('#siteToolbarRight li.has-submenu').forEach(parentLi => {
+        const sub = parentLi.querySelector(':scope > ul.submenu');
+        if (!sub) return;
+        const items = [...sub.querySelectorAll(':scope > li')]
+        .filter(el => !el.classList.contains('naComments_toolbarEmpty'));
+        const visited = items.filter(el => el.classList.contains('visited')).length;
+        const all  = items.length > 0 && visited === items.length;
+        const some = visited > 0 && !all;
+
+        parentLi.classList.toggle('allVisited',  all);
+        parentLi.classList.toggle('someVisited', some);
+        if (all) {
+            parentLi.classList.add('visited');
+            parentLi.classList.remove('someVisited');
+        }
+    });
 };
 
 na.c.s = na.c.settings;

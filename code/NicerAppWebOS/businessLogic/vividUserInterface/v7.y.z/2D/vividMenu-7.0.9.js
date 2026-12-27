@@ -106,6 +106,19 @@ class naVividMenu {
           ownerLi.classList.remove('visited'); // keep it in the "in-progress" look
         }
 
+        // inside markVisited(li), right after you add the 'visited' class:
+
+        const itemId =
+        li.getAttribute('data-comment-id') ||          // sub-item (comment)
+        li.getAttribute('data-key') ||                 // category / hashtag key
+        li.querySelector('.naComments_toolbarLabel')?.textContent?.trim() ||
+        li.id ||
+        null;
+
+        if (itemId && typeof na.c !== 'undefined' && na.c.markItemVisitedPersistent) {
+          na.c.markItemVisitedPersistent(itemId);
+        }
+
         // move one level up
         current = ownerLi;
         panel =

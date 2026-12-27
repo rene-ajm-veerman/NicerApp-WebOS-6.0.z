@@ -1,0 +1,31 @@
+{
+  "_comment": "Add this object into the jsCodeParamsFor:::na.desktop.parseOptions array in index.desktopDefinition.default.json",
+  "jsCodeParam:::conditions" : [
+    { "jsVar" : "na.d.s.visibleDivs", "jsVarIncludes" : "#siteComments" }
+  ],
+  "jsCodeParam:::conditionsMet" : {
+    "#siteToolbarRight" : {
+      "mode" : 1,
+      "snapTo" : [
+        {"element" : "body", "edge" : "top"},
+        {"element" : "body", "edge" : "right"}
+      ],
+      "growTo" : "maxY",
+      "growToLimits" : [
+        { "element" : "#siteTaskbar", "edge" : "top" }
+      ]
+    },
+    "#siteComments" : {
+      "mode" : 1,
+      "snapTo" : [
+        {"element" : "body", "edge" : "top"},
+        {"element" : "#siteToolbarRight", "edge" : "left"}
+      ],
+      "growTo" : "maxY",
+      "growToLimits" : [
+        { "element" : "#siteTaskbar", "edge" : "top" }
+      ]
+    }
+  },
+  "jsCodeParam:::conditionsFailed" : {}
+}
