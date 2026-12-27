@@ -1703,3 +1703,31 @@ left : -400px;
   height : calc(50% - 50px);
   overflow : hidden;
 }
+
+/* partial progress */
+.vividMenu_item.someVisited,
+.vividMenu li.someVisited,
+.naComments_toolbarItem.someVisited,
+.naComments_toolbarSubItem.someVisited {
+  background: rgba(50, 0, 50, 0.5) !important;
+  color: lime !important;
+}
+
+/* fully visited item */
+.vividMenu_item.visited,
+.vividMenu li.visited,
+.naComments_toolbarItem.visited,
+.naComments_toolbarSubItem.visited {
+  background: rgba(0, 0, 250, 0.5) !important;
+  color: white !important;
+}
+
+/* whole panel when everything inside is done */
+.vividMenu.allVisited,
+.vividMenu_mainUL.allVisited,
+.submenu.allVisited,
+.naComments_toolbarPanel.allVisited,
+.naComments_toolbarSubmenu.allVisited {
+  background: rgba(100, 0, 100, 0.5) !important;
+  color: white !important;
+}

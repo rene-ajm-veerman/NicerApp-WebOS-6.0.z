@@ -137,6 +137,14 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                         const find = () => [...document.querySelectorAll('#siteComments .naComment_entry')]
                         .find(en => (en.querySelector('.naComment_id')?.textContent || '').trim() === id);
 
+                        const panel = li.closest('ul');
+                        if (panel) {
+                            const items = [...panel.querySelectorAll(':scope > li')].filter(el => !el.classList.contains('naComments_toolbarEmpty'));
+                            if (items.length && items.every(el => el.classList.contains('visited'))) {
+                                panel.classList.add('allVisited');
+                            }
+                        }
+
                         let el = find();
                         for (let i = 0; !el && i < 20; i++) {          // comments are paged: load older ones until found
                             const more = [...document.querySelectorAll('#siteComments *')]
@@ -148,9 +156,46 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                         }
                         if (!el) return;
 
+                        // after the new HTML is injected and before (or after) populateToolbarRightFromDom()
+                        if (window.naVividMenuInstance && typeof window.naVividMenuInstance.resetVisited === 'function') {
+                            window.naVividMenuInstance.resetVisited();
+                        }
+                        // or, if you keep a reference on the toolbar element itself:
+                        // const menuEl = document.querySelector('#siteToolbarRight .vividMenu, #siteToolbarRight');
+                        // if (menuEl && menuEl._vividMenu && typeof menuEl._vividMenu.resetVisited === 'function') {
+                        //     menuEl._vividMenu.resetVisited();
+                        // }
+
+                        const li = this.closest('li') || this;
+                        if (window.naVividMenuInstance && typeof window.naVividMenuInstance.markVisited === 'function') {
+                            window.naVividMenuInstance.markVisited(li);
+                        } else {
+                            // minimal fallback
+                            li.classList.add('visited');
+                            const panel = li.closest('ul');
+                            if (panel) {
+                                const items = [...panel.querySelectorAll(':scope > li')]
+                                .filter(el => !el.classList.contains('naComments_toolbarEmpty'));
+                                const visited = items.filter(el => el.classList.contains('visited')).length;
+                                panel.classList.toggle('allVisited',  visited === items.length && items.length > 0);
+                                panel.classList.toggle('someVisited', visited > 0 && visited < items.length);
+
+                                // also update the parent category / hashtag item
+                                const parentLi = panel.closest('li.has-submenu') || panel.parentElement?.closest('li');
+                                if (parentLi) {
+                                    parentLi.classList.toggle('allVisited',  panel.classList.contains('allVisited'));
+                                    parentLi.classList.toggle('someVisited', panel.classList.contains('someVisited'));
+                                    if (panel.classList.contains('allVisited')) {
+                                        parentLi.classList.add('visited');
+                                        parentLi.classList.remove('someVisited');
+                                    }
+                                }
+                            }
+                        }
+
                         const sc  = el.closest('.vividScrollpane');
                         const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 20;
-                        debugger;
+                        //debugger;
                         sc.scrollTo({ top, behavior: 'smooth', axis : 'y' });
                         $(el).addClass('naComments_flash'); setTimeout(() => $(el).removeClass('naComments_flash'), 1500);
                     });
@@ -691,6 +736,19 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
             left     : $li.offset().left + 25,
             top      : $li.offset().top + 100,
         }).addClass('naComments_toolbarSubmenuVisible').fadeIn('normal').delay(100);
+
+        // inside the click / mouseover that opens the submenu, or a dedicated click:
+        $(document).on('click.naCommentsToolbarItem', '.naComments_toolbarItem', function () {
+            this.classList.add('visited');
+            // then run the same allVisited check on its parent UL
+            const panel = this.closest('ul');
+            if (panel) {
+                const items = [...panel.querySelectorAll(':scope > li.naComments_toolbarItem')];
+                if (items.length && items.every(el => el.classList.contains('visited'))) {
+                    panel.classList.add('allVisited');
+                }
+            }
+        });
 
         $li.addClass('naComments_toolbarItemHover');
     },

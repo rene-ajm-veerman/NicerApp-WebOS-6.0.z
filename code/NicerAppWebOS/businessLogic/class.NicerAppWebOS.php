@@ -625,7 +625,7 @@ class NicerAppWebOS {
                     $filename = str_replace ($fileRoot, '', $filepath['realPath']);
                     $dialogID = str_replace ('frontpage.dialog.', '', basename($filename));
                     $dialogID = str_replace ('.php', '', $dialogID);
-                    $arr = array ( $dialogID => execPHP($filepath['realPath']) );
+                    $arr = [ $dialogID => execPHP($filepath['realPath']) ];
                     //echo 't666a'; var_dump ($filepath); echo PHP_EOL;
                     //var_dump ($dialogID); echo PHP_EOL;
                     //$arr = array ( $dialogID => $filepath );

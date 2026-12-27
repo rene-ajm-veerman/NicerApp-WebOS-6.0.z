@@ -1,8 +1,8 @@
 #!/bin/bash
 
 
-ROOT_PATH=/var/www/NicerAppWebOS-v6.y.z-beta/
-VERSION=NicerAppWebOS-v6.0.0-beta-6.0.0
+ROOT_PATH=/var/www/NicerAppWebOS-v6.y.z/
+VERSION=NicerAppWebOS-v6.3.2
 
 cd ~/Downloads
 sudo apt update

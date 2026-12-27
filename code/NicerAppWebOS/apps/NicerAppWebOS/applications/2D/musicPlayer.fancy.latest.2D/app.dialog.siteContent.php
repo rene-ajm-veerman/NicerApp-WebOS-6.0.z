@@ -35,7 +35,7 @@ if (is_array($view) && array_key_exists($appFolder, $view)) {
     if ($view[$appFolder]['set']=='index') {
         require (dirname(__FILE__).'/frontpage.php');
     } else {
-        echo '<pre style="color:purple">'; debug_print_backtrace(); echo '</pre>';
+        //echo '<pre style="color:purple">'; debug_print_backtrace(); echo '</pre>';
         require (dirname(__FILE__).'/app.dialog.siteContent_seeAndPlayMusicFolder.php');
     }
 } else {
