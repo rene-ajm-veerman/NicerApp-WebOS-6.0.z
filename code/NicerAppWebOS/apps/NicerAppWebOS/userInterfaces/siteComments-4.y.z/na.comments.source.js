@@ -158,9 +158,9 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                         if (!el) return;
 
                         // after the new HTML is injected and before (or after) populateToolbarRightFromDom()
-                        if (window.naVividMenuInstance && typeof window.naVividMenuInstance.resetVisited === 'function') {
-                            window.naVividMenuInstance.resetVisited();
-                        }
+                        // if (window.naVividMenuInstance && typeof window.naVividMenuInstance.resetVisited === 'function') {
+                        //     window.naVividMenuInstance.resetVisited();
+                        // }
                         // or, if you keep a reference on the toolbar element itself:
                         // const menuEl = document.querySelector('#siteToolbarRight .vividMenu, #siteToolbarRight');
                         // if (menuEl && menuEl._vividMenu && typeof menuEl._vividMenu.resetVisited === 'function') {
@@ -2062,6 +2062,113 @@ na.c.restoreVisitedState = function () {
         }
     });
 };
+
+// ------------------------------------------------------------------
+// Visited state for #siteToolbarRight
+// Paste at the very END of siteComments-4.y.z/na.comments.source.js
+// ------------------------------------------------------------------
+(function () {
+    const guestSet = new Set(); // anonymous visitors: this page view only
+
+    na.c.getVisitedStorageKey = function () {
+        const user = (na.site.globals.clientUsername || '').trim().replace(/^said_by___/, '');
+        if (!user || user === 'Guest') return null;
+        // full path: the old 40-char cut could make different pages share a key
+        return 'naComments_visited_' + user + '_' + encodeURIComponent(location.pathname + location.search);
+    };
+
+    const storedLoad = na.c.loadVisitedSet;
+    na.c.loadVisitedSet = function () {
+        return na.c.getVisitedStorageKey() ? storedLoad() : guestSet;
+    };
+
+    function paint (el, some, all) {
+        if (!el) return;
+        el.classList.toggle('allVisited', all);
+        el.classList.toggle('someVisited', some && !all);
+    }
+
+    // Computed from _toolbarMeta, because submenus are only built on hover
+    na.c.restoreVisitedState = function () {
+        const set = na.c.loadVisitedSet();
+        const meta = na.c._toolbarMeta || {};
+
+        document.querySelectorAll('#siteToolbarRight li.naComments_toolbarItem').forEach(li => {
+            const bucket = li.dataset.kind === 'hash' ? meta.hashes : meta.cats;
+            const info = bucket && bucket[decodeURIComponent(li.dataset.key || '')];
+            if (!info) return;
+
+            const ids = [...new Set(info.entries.map(e => e.id).filter(Boolean))];
+            const n = ids.filter(id => set.has(id)).length;
+            const all = ids.length > 0 && n === ids.length;
+            const sub = li.querySelector(':scope > ul');
+
+            li.classList.toggle('visited', all);
+            paint(li, n > 0, all);
+            paint(sub, n > 0, all);
+            if (sub) sub.querySelectorAll(':scope > li[data-comment-id]').forEach(s => {
+                s.classList.toggle('visited', set.has(s.dataset.commentId));
+            });
+        });
+
+        document.querySelectorAll('#siteToolbarRight ul.vividMenu_mainUL').forEach(panel => {
+            const items = [...panel.querySelectorAll(':scope > li.naComments_toolbarItem')];
+            paint(panel,
+                  items.some(li => li.matches('.visited, .someVisited')),
+                  items.length > 0 && items.every(li => li.classList.contains('visited')));
+        });
+    };
+
+    // restore after every toolbar rebuild and every freshly built submenu
+    ['populateToolbarRightFromDom', 'toolbarItemMouseOver'].forEach(name => {
+        const original = na.c[name];
+        na.c[name] = function () {
+            original.apply(this, arguments);
+            na.c.restoreVisitedState();
+        };
+    });
+
+    // capture phase, so stopPropagation() in other handlers can't block saving
+    document.addEventListener('click', function (e) {
+        const li = e.target.closest('#siteToolbarRight .naComments_toolbarSubItem, #siteToolbarRight .naComments_toolbarItem');
+        if (!li) return;
+        if (li.dataset.commentId) na.c.markItemVisitedPersistent(li.dataset.commentId);
+        setTimeout(na.c.restoreVisitedState, 0);
+    }, true);
+
+    // fix: parse the comments after they are in the DOM, not during the fadeOut
+    na.c.reloadWithDateRange = function () {
+        na.c.ensureDefaultDateRange();
+        const range = na.c.s.dateRange;
+        $.ajax({
+            type : 'POST',
+            url  : '/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments-4.y.z/ajax_getNewComments.php',
+            data : {
+                url : location.href.replace(location.search, '') + location.search,
+               openIDs : na.c.openIDs(),
+               loadBeginDatetime : range.lower, loadEndDatetime : range.upper,
+               dateFrom : range.lower, dateTo : range.upper
+            },
+            success : function (html) {
+                const $pane = $('#siteComments .vividDialogContent.vividScrollpane, #siteComments .naComment_results_scroll, #siteComments .vividDialogContent').first();
+                const $target = $pane.length ? $pane : $('#siteComments');
+                $target.fadeOut('fast', function () {
+                    $target.html(html);
+                    na.c.onload({ callback : function () {
+                        na.c.updateDateRangeButtonLabels();
+                        na.c.populateToolbarRightFromDom();
+                    } });
+                    na.site.startUIvisuals();
+                    $target.fadeIn('fast');
+                });
+            },
+            error : function (xhr, ts, err) {
+                na.site.ajaxFail('na.comments.reloadWithDateRange : ' + err);
+            }
+        });
+    };
+})();
+
 
 na.c.s = na.c.settings;
 na.c.s.c = na.c.s.current;

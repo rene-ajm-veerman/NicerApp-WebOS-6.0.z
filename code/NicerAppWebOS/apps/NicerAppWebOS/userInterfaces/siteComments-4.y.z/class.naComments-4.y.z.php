@@ -964,6 +964,21 @@ class class_naComments {
                                      'calendar.png',
                                      '', '', '', ''
         ).PHP_EOL
+        .$naWebOS->html_vividButton (
+            1000, 'float:right',
+            'btnResetVisited',
+            'vividButton_icon_50x50 grouped', '_50x50', 'grouped',
+            '',
+            'na.c.clearVisitedForCurrentPage(); if (window.naVividMenuInstance) window.naVividMenuInstance.resetVisited(); na.c.populateToolbarRightFromDom(); // rebuild clean',
+            '',
+            '',
+            1001, 'Reset visited',
+            'btnCssVividButton_outerBorder.png',
+            'btnCssVividButton.png',
+            'btnCssVividButton.purple1a.png',
+            'btnRefresh.png',
+            '', '', '', ''
+        ).PHP_EOL
         .'</div>'.PHP_EOL;
         return $html;
     }

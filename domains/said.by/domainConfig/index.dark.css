@@ -181,7 +181,7 @@ border-bottom-color: #1a1a1a;
   color:yellow;
 }
 
-.naComment_header_div { display:grid;justify-items:center; grid-template-columns: repeat(4, 1fr);}
+.naComment_header_div { display:grid;justify-items:center; grid-template-columns: repeat(5, 1fr);}
 .naComment_header_div div { align-self: center; }
 
 .naComment_header { display : flex; flex-direction : column; }
