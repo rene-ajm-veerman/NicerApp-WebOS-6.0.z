@@ -137,6 +137,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                         const find = () => [...document.querySelectorAll('#siteComments .naComment_entry')]
                         .find(en => (en.querySelector('.naComment_id')?.textContent || '').trim() === id);
 
+                        const li = this.closest('li') || this;
                         const panel = li.closest('ul');
                         if (panel) {
                             const items = [...panel.querySelectorAll(':scope > li')].filter(el => !el.classList.contains('naComments_toolbarEmpty'));
@@ -166,7 +167,6 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
                         //     menuEl._vividMenu.resetVisited();
                         // }
 
-                        const li = this.closest('li') || this;
                         if (window.naVividMenuInstance && typeof window.naVividMenuInstance.markVisited === 'function') {
                             window.naVividMenuInstance.markVisited(li);
                         } else {
@@ -195,7 +195,7 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
 
                         const sc  = el.closest('.vividScrollpane');
                         const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 20;
-                        //debugger;
+                        debugger;
                         sc.scrollTo({ top, behavior: 'smooth', axis : 'y' });
                         $(el).addClass('naComments_flash'); setTimeout(() => $(el).removeClass('naComments_flash'), 1500);
                     });
@@ -695,6 +695,8 @@ na.apps.loaded['/NicerAppWebOS/apps/NicerAppWebOS/userInterfaces/siteComments'] 
      */
     toolbarItemMouseOver : function (el, event) {
         if (!el) return;
+        $('#siteComments').css({width:$(window).width()/4});
+        na.desktop.resize();
         clearTimeout(el._naHideTimer);
         el._naHideTimer = null;
 
